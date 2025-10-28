@@ -1,8 +1,3 @@
-"""
-proveedores/base_provider.py
-Clase base abstracta para proveedores LLM.
-"""
-
 from abc import ABC, abstractmethod
 
 class BaseProvider(ABC):
@@ -12,5 +7,4 @@ class BaseProvider(ABC):
 
     @abstractmethod
     def invoke(self, prompt: str) -> str:
-        """ Ejecuta el LLM con el prompt y devuelve texto de respuesta. """
         pass

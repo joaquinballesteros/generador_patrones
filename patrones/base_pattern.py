@@ -1,11 +1,3 @@
-"""
-patrones/base_pattern.py
-Clase base abstracta para generadores de prompt de patrones.
-Soporta dos modos:
- - markdown_mode (explicación didáctica)
- - zip_mode (generar proyecto descargable en JSON)
-"""
-
 from abc import ABC, abstractmethod
 
 class BasePatternPrompt(ABC):
@@ -24,6 +16,7 @@ class BasePatternPrompt(ABC):
             "2. Participantes principales (interfaces / clases / structs) y responsabilidades.\n"
             "3. Implementación COMPLETA en el lenguaje indicado:\n"
             "   - Interfaces / clases base.\n"
+            "   - Cada interfaz o clase separada en un fichero a parte.\n"
             "   - Al menos dos implementaciones concretas cuando tenga sentido.\n"
             "   - Ejemplo de uso ejecutable o demostrable.\n"
             "   - Comentarios en el código explicando por qué se hace así.\n"
@@ -37,33 +30,36 @@ class BasePatternPrompt(ABC):
     def base_instructions_zip() -> str:
         return (
             "Actúa como generador de código.\n"
-            "Crea una implementación lista para compilar/ejecutar del patrón de diseño solicitado, "
+            "Crea una implementación lista para compilar/ejecutar del patrón solicitado "
             "en el lenguaje objetivo indicado.\n"
-            "Quiero un pequeño proyecto funcional con todas las clases/archivos necesarios y un ejemplo mínimo ejecutable.\n\n"
-            "SALIDA ESTRICTA (IMPORTANTE): Devuelve ÚNICAMENTE un objeto JSON válido, con este formato EXACTO:\n"
+            "Quiero un pequeño proyecto funcional con todas las clases/archivos necesarios "
+            "y un ejemplo mínimo ejecutable.\n\n"
+            "SALIDA ESTRICTA (IMPORTANTE): Devuelve ÚNICAMENTE un objeto JSON válido con este formato EXACTO:\n"
             "{\n"
-            '  "files":[\n'
-            '    {"path":"<ruta/archivo1>", "content":"<contenido completo del archivo 1>"},\n'
-            '    {"path":"<ruta/archivo2>", "content":"<contenido completo del archivo 2>"}\n'
+            '  \"files\":[\n'
+            '    {\"path\":\"<ruta/archivo1>\", \"content\":\"<contenido completo archivo 1>\"} ,\n'
+            '    {\"path\":\"<ruta/archivo2>\", \"content\":\"<contenido completo archivo 2>\"}\n'
             "  ],\n"
-            '  "readme":"Instrucciones para compilar/ejecutar el proyecto."\n'
+            '  \"readme\":\"Instrucciones para compilar/ejecutar el proyecto.\"\n'
             "}\n\n"
             "REGLAS CRÍTICAS:\n"
+            "- Cada interfaz o clase separada en un fichero a parte.\n"
             "- No incluyas NINGÚN texto fuera del JSON.\n"
             "- No uses Markdown.\n"
-            "- Escapa las comillas dentro de las cadenas si es necesario para mantener JSON válido.\n"
+            "- Escapa comillas internas para que el JSON sea válido.\n"
             "- TODO el código debe ser EXCLUSIVAMENTE en el lenguaje solicitado.\n"
+            
         )
 
     @abstractmethod
     def pattern_header(self) -> str:
-        """Texto específico del patrón: descripción, advertencias, etc."""
+        pass
+
+    @abstractmethod
+    def pattern_input(self) -> str:
         pass
 
     def build_prompt(self) -> str:
-        """
-        Construye el prompt final en función del modo.
-        """
         if self.zip_mode:
             return (
                 self.base_instructions_zip()
