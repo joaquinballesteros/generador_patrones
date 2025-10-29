@@ -5,9 +5,6 @@ class SingletonPatternPrompt(BasePatternPrompt):
         return (
             "\nPatrón: Singleton\n"
             "Referencia: garantiza que exista una única instancia global.\n"
-            "ATENCIÓN:\n"
-            "- Explica implicaciones para testeo, acoplamiento global y mocking.\n"
-            "- Muestra versión thread-safe si aplica al lenguaje.\n"
         )
 
     def pattern_input(self) -> str:

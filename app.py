@@ -164,7 +164,7 @@ st.selectbox(
 # 2. Selector de lenguaje (reactivo)
 st.selectbox(
     "Lenguaje objetivo",
-    ["Python", "Java", "C"],
+    ["Python", "Java", "C++"],
     disabled=st.session_state.locked,
     key="target_lang",
 )

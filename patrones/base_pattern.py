@@ -17,7 +17,6 @@ class BasePatternPrompt(ABC):
             "3. Implementación COMPLETA en el lenguaje indicado:\n"
             "   - Interfaces / clases base.\n"
             "   - Cada interfaz o clase separada en un fichero a parte.\n"
-            "   - Al menos dos implementaciones concretas cuando tenga sentido.\n"
             "   - Ejemplo de uso ejecutable o demostrable.\n"
             "   - Comentarios en el código explicando por qué se hace así.\n"
             "4. Ventajas y limitaciones del patrón en ese lenguaje concreto.\n"
