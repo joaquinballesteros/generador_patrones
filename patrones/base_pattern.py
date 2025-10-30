@@ -27,28 +27,31 @@ class BasePatternPrompt(ABC):
 
     @staticmethod
     def base_instructions_zip() -> str:
-        return (
-            "Actúa como generador de código.\n"
-            "Crea una implementación lista para compilar/ejecutar del patrón solicitado "
-            "en el lenguaje objetivo indicado.\n"
-            "Quiero un pequeño proyecto funcional con todas las clases/archivos necesarios "
-            "y un ejemplo mínimo ejecutable.\n\n"
-            "SALIDA ESTRICTA (IMPORTANTE): Devuelve ÚNICAMENTE un objeto JSON válido con este formato EXACTO:\n"
-            "{\n"
-            '  \"files\":[\n'
-            '    {\"path\":\"<ruta/archivo1>\", \"content\":\"<contenido completo archivo 1>\"} ,\n'
-            '    {\"path\":\"<ruta/archivo2>\", \"content\":\"<contenido completo archivo 2>\"}\n'
-            "  ],\n"
-            '  \"readme\":\"Instrucciones para compilar/ejecutar el proyecto.\"\n'
-            "}\n\n"
-            "REGLAS CRÍTICAS:\n"
-            "- Cada interfaz o clase separada en un fichero a parte.\n"
-            "- No incluyas NINGÚN texto fuera del JSON.\n"
-            "- No uses Markdown.\n"
-            "- Escapa comillas internas para que el JSON sea válido.\n"
-            "- TODO el código debe ser EXCLUSIVAMENTE en el lenguaje solicitado.\n"
-            
-        )
+        return """
+Act as a code generator. Generate an implementation of the {pattern} design pattern in {language}.
+
+IMPORTANT: Structure your response in JSON like this:
+
+{
+  "files": [
+    {
+      "path": "{self.pattern}/file1.ext",
+      "content": "code here"
+    },
+    {
+      "path": "{self.pattern}/file2.ext",
+      "content": "code here"
+    },
+    {
+      "path": "{self.pattern}/file3.ext",
+      "content": "code here"
+    }
+    
+  ]
+}
+
+Provide only JSON, no explanations or extra text.
+"""
 
     @abstractmethod
     def pattern_header(self) -> str:
@@ -64,15 +67,15 @@ class BasePatternPrompt(ABC):
                 self.base_instructions_zip()
                 + "\n"
                 + self.pattern_header()
-                + f"\nLenguaje objetivo: {self.lang}\n"
-                + "Contexto del proyecto:\n"
-                + (self.contexto or "(sin contexto adicional)") + "\n"
+                + f"\nGoal programming lenguaje: {self.lang}\n"
+                + "Project context:\n"
+                + (self.contexto or "(not adicional context)") + "\n"
             )
         else:
             return (
                 self.base_instructions_markdown()
                 + self.pattern_header()
-                + f"\nLenguaje objetivo: {self.lang}\n"
+                + f"\nGoal programming lenguaje: {self.lang}\n"
                 + "Contexto adicional del proyecto:\n"
                 + (self.contexto or "(sin contexto adicional)") + "\n"
             )

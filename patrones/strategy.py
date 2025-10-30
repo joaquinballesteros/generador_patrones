@@ -1,15 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class StrategyPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pat = "Strategy"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Strategy\n"
-            "Referencia: encapsular algoritmos intercambiables detrás de la misma interfaz.\n"
-            "ATENCIÓN:\n"
-            "- Interfaz de estrategia, dos estrategias concretas y un contexto que las usa.\n"
-            "- Explica por qué evita if/else gigantes.\n"
-        )
-
+        return " "
     def pattern_input(self) -> str:
         return (
             "¿Qué decisión/algoritmo debería poder cambiarse en caliente?\n"
