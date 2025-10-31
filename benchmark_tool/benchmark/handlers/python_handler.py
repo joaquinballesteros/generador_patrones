@@ -1,7 +1,23 @@
 import subprocess
 import sys
+import ast
 from pathlib import Path
 from .base_handler import LanguageHandler, TestResult
+
+
+class ClassFinder(ast.NodeVisitor):
+    """
+    Un visitante de AST (Patrón Visitor) que recorre el árbol 
+    y recopila los nombres de todas las clases que encuentra.
+    """
+    def __init__(self):
+        self.found_classes = []
+
+    def visit_ClassDef(self, node: ast.ClassDef):
+        # 'node.name' es el nombre de la clase (ej: "ShoppingCart")
+        self.found_classes.append(node.name)
+        # Continuamos visitando por si hay clases anidadas
+        self.generic_visit(node)
 
 
 class PythonHandler(LanguageHandler):
@@ -33,8 +49,33 @@ class PythonHandler(LanguageHandler):
         pass
 
     def analyze_code_structure(self, project_path: Path) -> dict:
-        # Logic to use 'ast' and analyze the code structure
-        pass
+        """Analyzes all .py files using AST to extract the structure (class names, etc.)."""
+        print(f"  ⚙️ Analyzing AST structure of {project_path}...")
+
+        visitor = ClassFinder()
+
+        # We use rglob() to recursively search all .py files
+        for py_file in project_path.rglob("*.py"):
+            try:
+                with open(py_file, "r", encoding="utf-8") as f:
+                    content = f.read()
+                    # 2. Parse the file content
+                    tree = ast.parse(content, filename=str(py_file))
+                    # 3. "Visit" the tree with our class finder
+                    visitor.visit(tree)
+            except SyntaxError as e:
+                # Important: a file may have bad syntax
+                print(f"Warning: Syntax error in {py_file}, skipping. {e}")
+            except Exception as e:
+                print(f"Warning: Could not read or parse {py_file}. {e}")
+
+        # 4. Return the metadata found in a dictionary
+        return {
+            "classes": visitor.found_classes
+            # In the future, we could add:
+            # "functions": visitor.found_functions,
+            # "imports": visitor.found_imports
+        }
 
 
 def configure_python_environment(project_directory: str | Path, env_name: str = "env") -> bool:

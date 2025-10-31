@@ -1,6 +1,9 @@
 from pathlib import Path
 from benchmark.benchmark_runner import BenchmarkRunner
-from benchmark.tests.structural_tests import CompilationTest
+from benchmark.tests.structural_tests import (
+    CompilationTest,
+    ClassExistsTest
+)
 # Importaríamos más pruebas aquí
 # from benchmark.tests.structural_tests import ClassExistsTest
 
@@ -8,8 +11,13 @@ from benchmark.tests.structural_tests import CompilationTest
 #    (Esto vendría de 'strategy_pattern_suite.py' en el futuro)
 strategy_suite = [
     CompilationTest(),
-    # ClassExistsTest("IStrategy"),
-    # ClassExistsTest("ShoppingCartContext"),
+    ClassExistsTest("ExpressionTree"),      # El "Contexto"
+    ClassExistsTest("EvaluationStrategy"),  # La "Estrategia" (interfaz)
+    ClassExistsTest("InOrderEvaluation"), # Estrategia Concreta 1
+    ClassExistsTest("PostOrderEvaluation"),     # Estrategia Concreta 2
+
+    # Ejemplo de cómo probar que algo NO existe (anti-pattern)
+    ClassExistsTest("Strategy", required=False)
 ]
 
 # 2. Definimos el proyecto que queremos probar
