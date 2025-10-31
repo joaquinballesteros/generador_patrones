@@ -4,20 +4,13 @@ from benchmark.handlers.base_handler import LanguageHandler, TestResult
 
 
 class CompilationTest(BenchmarkTest):
-    """
-    Prueba estructural que verifica si el proyecto compila 
-    (o es sintácticamente válido).
-    """
+    """Structural test that verifies if the project compiles (or is syntactically valid)."""
     
     def __init__(self):
-        super().__init__(name="Prueba de Compilación")
+        super().__init__(name="Compilation test")
 
     def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
-        """
-        Delega la ejecución al handler. 
-        Esta prueba no sabe qué handler está usando.
-        """
-        print(f"Ejecutando {self.name}...")
+        """Delegates the execution to the handler."""
         
         # ¡Magia! La prueba le dice al handler "haz lo tuyo"
         result = handler.run_compilation(project_path)
