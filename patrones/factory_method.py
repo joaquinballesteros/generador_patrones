@@ -1,14 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class FactoryMethodPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Factory Method"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Factory Method\n"
-            "Referencia: delega la creación de objetos en subclases especializadas.\n"
-            "ATENCIÓN:\n"
-            "- Diferencia con Simple Factory / Abstract Factory.\n"
-            "- Caso donde añadir nueva familia de producto NO rompe el cliente.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

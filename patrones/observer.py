@@ -1,15 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class ObserverPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Observer"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Observer\n"
-            "Referencia: varios observadores se suscriben a cambios en un sujeto.\n"
-            "ATENCIÓN:\n"
-            "- Implementa Subject con alta/baja de observers.\n"
-            "- Al menos dos observadores que reaccionan distinto.\n"
-            "- Diferencia con un único callback.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

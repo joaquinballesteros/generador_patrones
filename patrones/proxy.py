@@ -1,14 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class ProxyPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Proxy"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Proxy\n"
-            "Referencia: un sustituto/controlador de acceso al objeto real.\n"
-            "ATENCIÓN:\n"
-            "- Ejemplos típicos: lazy loading, control de acceso, logging, caché, proxy remoto.\n"
-            "- Muestra misma interfaz entre proxy y objeto real.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

@@ -1,16 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class StatePatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "State"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: State\n"
-            "Referencia: el objeto cambia su comportamiento según su estado interno actual; cada estado "
-            "implementa la misma interfaz (parecido a Strategy pero centrado en estados internos).\n"
-            "ATENCIÓN:\n"
-            "- Implementa el 'Contexto' que delega en el estado actual.\n"
-            "- Transición entre al menos dos estados.\n"
-            "- Diferencia real con Strategy.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

@@ -1,15 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class TemplateMethodPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Template Method"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Template Method\n"
-            "Referencia: la superclase define el esqueleto del algoritmo y delega pasos concretos a subclases.\n"
-            "ATENCIÓN:\n"
-            "- Clase base con el flujo fijo.\n"
-            "- Dos subclases alterando pasos.\n"
-            "- Por qué esto estandariza el proceso.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

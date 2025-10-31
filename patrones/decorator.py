@@ -1,14 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class DecoratorPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Decorator"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Decorator\n"
-            "Referencia: añadir responsabilidades dinámicamente sin herencia rígida.\n"
-            "ATENCIÓN:\n"
-            "- Interfaz común, componente base y decoradores apilables.\n"
-            "- Diferencia con subclases infinitas.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

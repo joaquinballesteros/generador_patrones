@@ -1,14 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class AdapterPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Adapter"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Adapter\n"
-            "Referencia: envolver una clase existente con la interfaz que el cliente espera.\n"
-            "ATENCIÓN:\n"
-            "- Enseña interfaz objetivo, clase legacy/external e implementa el adaptador.\n"
-            "- Ejemplo típico: integrar librería externa en tu API interna.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (

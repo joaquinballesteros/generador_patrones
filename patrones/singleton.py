@@ -1,11 +1,12 @@
 from .base_pattern import BasePatternPrompt
 
 class SingletonPatternPrompt(BasePatternPrompt):
+    def __init__(self, lang: str, contexto: str, zip_mode: bool = False):
+        super().__init__(lang, contexto, zip_mode)
+        self.pattern = "Singleton"
+       
     def pattern_header(self) -> str:
-        return (
-            "\nPatrón: Singleton\n"
-            "Referencia: garantiza que exista una única instancia global.\n"
-        )
+        return " "
 
     def pattern_input(self) -> str:
         return (
