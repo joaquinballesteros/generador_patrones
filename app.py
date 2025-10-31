@@ -7,7 +7,87 @@ import zipfile
 from patrones.factory import build_prompt_for_pattern, get_pattern_help
 from proveedores.factory import make_provider
 
+import re
+from typing import Any
+
 DEBUG = True
+
+
+
+
+def _response_to_text(resp: Any) -> str:
+    """
+    Intenta extraer texto plano del objeto devuelto por el proveedor.
+    Compatible con respuestas típicas de LangChain/Anthropic/OpenAI.
+    """
+    # Ya es string
+    if isinstance(resp, str):
+        return resp
+
+    # LangChain BaseMessage: resp.content puede ser str o lista de bloques
+    if hasattr(resp, "content"):
+        c = getattr(resp, "content")
+        if isinstance(c, str):
+            return c
+        # Anthropic/LangChain a veces devuelven lista de bloques con 'text'
+        if isinstance(c, (list, tuple)):
+            parts = []
+            for p in c:
+                # p puede ser dict {'type':'text','text':'...'} o un objeto con attr .text
+                t = None
+                if isinstance(p, dict):
+                    t = p.get("text") or p.get("content")
+                else:
+                    t = getattr(p, "text", None) or getattr(p, "content", None)
+                if t:
+                    parts.append(t)
+            if parts:
+                return "".join(parts)
+
+    # OpenAI SDK (nuevo): resp.choices[0].message.content
+    if hasattr(resp, "choices"):
+        try:
+            return resp.choices[0].message.content
+        except Exception:
+            pass
+
+    # Último recurso: representación en string (no ideal)
+    return str(resp)
+
+
+_JSON_FENCE_RE = re.compile(
+    r"```(?:json)?\s*(.*?)```",
+    re.DOTALL | re.IGNORECASE
+)
+
+def _sanitize_json_text(txt: str) -> str:
+    """
+    Quita BOM, fences y espacios externos. Si detecta bloque ```json, extrae ese bloque.
+    """
+    if not isinstance(txt, str):
+        txt = str(txt)
+    # BOM al inicio
+    txt = txt.lstrip("\ufeff").strip()
+
+    # Si hay bloque entre fences, usa ese contenido
+    m = _JSON_FENCE_RE.search(txt)
+    if m:
+        return m.group(1).strip()
+
+    # Si empieza con prefix tipo "Aquí tienes el JSON:" intenta cortar hasta la 1ª llave/corchete
+    first_brace = txt.find("{")
+    first_brack = txt.find("[")
+    first = min([i for i in [first_brace, first_brack] if i >= 0], default=-1)
+    if first > 0:
+        # Sólo si antes hay texto “no JSON”
+        prefix = txt[:first]
+        # Heurística simple: si el prefacio contiene muchas letras y no '{'/'[', recorta
+        if any(ch.isalpha() for ch in prefix) and ("{" not in prefix and "[" not in prefix):
+            return txt[first:].strip()
+
+    return txt
+
+
 
 def _ensure_key(k, v):
     if k not in st.session_state:
@@ -70,9 +150,9 @@ _ensure_key("target_lang", "Python")
 _ensure_key("contexto_extra", "")
 
 _ensure_key("display_formato", "markdown")
-_ensure_key("proveedor_nombre", "OpenAI")
-_ensure_key("proveedor_modelo", "gpt-5-nano")
-_ensure_key("output_mode", "Explicación didáctica")
+_ensure_key("proveedor_nombre", "Anthropic")
+_ensure_key("proveedor_modelo", "claude-haiku-4-5-20251001")
+_ensure_key("output_mode", "Proyecto descargable (.zip)")
 
 # Estos dos guardan el patrón y lenguaje que usamos la ÚLTIMA VEZ
 _ensure_key("last_context_pattern", None)
@@ -262,7 +342,86 @@ if enviar and not st.session_state.locked:
             with st.chat_message("user"):
                 st.markdown(final_prompt)
 
+            # ...
             with st.chat_message("assistant"):
+                with st.spinner("Generando respuesta..."):
+                    debug("Invocando LLM ahora")
+                    resp_raw = provider.invoke(final_prompt)
+                    debug("LLM respondió (tipo)", str(type(resp_raw)))
+
+                    # 1) Texto limpio del proveedor
+                    resp_text = _response_to_text(resp_raw)
+                    debug("Longitud respuesta texto", len(resp_text))
+
+                    if zip_mode:
+                        try:
+                            # (opcional) guarda el bruto para inspección
+                            with open("respuesta_llm.txt", "w", encoding="utf-8") as f:
+                                f.write(resp_text)
+
+                            # 2) Saneamos: fuera BOM/fences/prefacios
+                            json_text = _sanitize_json_text(resp_text)
+
+                            # 3) Intento de parseo
+                            try:
+                                data = json.loads(json_text)
+                            except json.JSONDecodeError as e:
+                                # Plan B: si tenía múltiples bloques de fences, intenta el primero válido
+                                matches = _JSON_FENCE_RE.findall(resp_text)
+                                parsed = None
+                                for candidate in matches:
+                                    try:
+                                        parsed = json.loads(candidate.strip())
+                                        json_text = candidate.strip()
+                                        break
+                                    except Exception:
+                                        continue
+                                if parsed is None:
+                                    # Traza útil en debug:
+                                    debug("JSON decode error", f"{e}\nPrimeros 300 chars: {json_text[:300]}")
+                                    raise
+                                data = parsed
+
+                            debug("JSON parse OK", list(data.keys()))
+
+                            # 4) Construcción del ZIP
+                            zip_buffer = io.BytesIO()
+                            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as z:
+                                for fobj in data["files"]:
+                                    file_path = fobj["path"]
+                                    file_content = fobj["content"]
+                                    if not isinstance(file_content, str):
+                                        file_content = str(file_content)
+                                    z.writestr(file_path, file_content)
+
+                                readme_content = data.get("readme", "")
+                                z.writestr("README.txt", readme_content)
+
+                            zip_buffer.seek(0)
+
+                            st.success("Proyecto generado ✅")
+                            st.download_button(
+                                label="⬇ Descargar ZIP",
+                                data=zip_buffer.getvalue(),
+                                file_name=f"{st.session_state.proveedor_nombre}_{st.session_state.proveedor_modelo}_{st.session_state.pattern_name}_{st.session_state.target_lang}.zip",
+                                mime="application/zip"
+                            )
+
+                        except Exception as zip_err:
+                            st.error("El modelo no devolvió JSON válido para generar el zip.")
+                            # Muestra el texto saneado (o el bruto) para inspección
+                            st.code(_sanitize_json_text(resp_text)[:4000], language="json")
+                            st.code(str(zip_err), language="text")
+                            debug("Fallo al crear ZIP", traceback.format_exc())
+                    else:
+                        # Render didáctico
+                        if st.session_state.display_formato == "texto plano":
+                            st.text(resp_text)
+                        elif st.session_state.display_formato == "html":
+                            st.components.v1.html(resp_text, height=600, scrolling=True)
+                        else:
+                            st.markdown(resp_text)
+
                 with st.spinner("Generando respuesta..."):
                     debug("Invocando LLM ahora")
                     resp = provider.invoke(final_prompt)
@@ -270,9 +429,16 @@ if enviar and not st.session_state.locked:
 
                     if zip_mode:
                         try:
+                            with open("respuesta_llm.txt", "w", encoding="utf-8") as f:
+                                f.write(resp)
+
+                            with open("./respuesta_llm.txt", "r", encoding="utf-8") as f:
+                                resp = f.read()
+                                
                             data = json.loads(resp)
 
                             debug("JSON parse OK", list(data.keys()))
+                            
 
                             zip_buffer = io.BytesIO()
                             with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as z:
@@ -298,7 +464,7 @@ if enviar and not st.session_state.locked:
 
                         except Exception as zip_err:
                             st.error("El modelo no devolvió JSON válido para generar el zip.")
-                            st.code(resp[:1200], language="json")
+                            st.code(resp, language="json")
                             st.code(str(zip_err), language="text")
                             debug("Fallo al crear ZIP", traceback.format_exc())
                     else:
@@ -318,6 +484,20 @@ if enviar and not st.session_state.locked:
                 if zip_mode else "Generación completada.",
                 icon="✅"
             )
+
+
+            ########################################################
+            # PANEL DEBUG
+            ########################################################
+            if DEBUG:
+                st.divider()
+                st.subheader("🔍 Debug log interno")
+                if len(st.session_state.debug_logs) == 0:
+                    st.text("(sin eventos de depuración todavía)")
+                else:
+                    for line in st.session_state.debug_logs:
+                        st.code(line, language="text")
+
 
             st.stop()
 
@@ -351,15 +531,3 @@ if st.session_state.response_done and not zip_mode:
             st.components.v1.html(content, height=600, scrolling=True)
         else:
             st.markdown(content)
-
-########################################################
-# PANEL DEBUG
-########################################################
-if DEBUG:
-    st.divider()
-    st.subheader("🔍 Debug log interno")
-    if len(st.session_state.debug_logs) == 0:
-        st.text("(sin eventos de depuración todavía)")
-    else:
-        for line in st.session_state.debug_logs:
-            st.code(line, language="text")

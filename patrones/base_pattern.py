@@ -5,12 +5,13 @@ class BasePatternPrompt(ABC):
         self.lang = lang
         self.contexto = contexto
         self.zip_mode = zip_mode
+        self.pattern = None
 
     @staticmethod
     def base_instructions_markdown() -> str:
         return (
             "Actúa como un ingeniero senior experto en arquitectura de software.\n"
-            "Quiero que generes una explicación clara y una implementación completa del patrón solicitado.\n\n"
+            "Quiero que generes una explicación clara y una implementación completa del patrón {self.pattern}.\n\n"
             "En la respuesta quiero SIEMPRE estas secciones:\n"
             "1. Descripción breve del patrón: problema que resuelve y cuándo usarlo.\n"
             "2. Participantes principales (interfaces / clases / structs) y responsabilidades.\n"
@@ -25,33 +26,32 @@ class BasePatternPrompt(ABC):
             "No incluyas pseudocódigo ni otros lenguajes.\n"
         )
 
-    @staticmethod
-    def base_instructions_zip() -> str:
-        return """
-Act as a code generator. Generate an implementation of the {pattern} design pattern in {language}.
+    def base_instructions_zip(self) -> str:
+        return f"""
+        Act as a code generator. Generate an implementation of the {self.pattern} design pattern in {self.lang}.
 
-IMPORTANT: Structure your response in JSON like this:
+        IMPORTANT: Structure your response in JSON like this:
 
-{
-  "files": [
-    {
-      "path": "{self.pattern}/file1.ext",
-      "content": "code here"
-    },
-    {
-      "path": "{self.pattern}/file2.ext",
-      "content": "code here"
-    },
-    {
-      "path": "{self.pattern}/file3.ext",
-      "content": "code here"
-    }
-    
-  ]
-}
+        {{
+        "files": [
+            {{
+            "path": "{self.pattern}/file1.ext",
+            "content": "code here"
+            }},
+            {{
+            "path": "{self.pattern}/file2.ext",
+            "content": "code here"
+            }},
+            {{
+            "path": "{self.pattern}/file3.ext",
+            "content": "code here"
+            }}
+            
+        ]
+        }}
 
-Provide only JSON, no explanations or extra text.
-"""
+        Provide only JSON, no explanations or extra text. Each interface or class should be in its own file.
+        """
 
     @abstractmethod
     def pattern_header(self) -> str:
@@ -65,11 +65,11 @@ Provide only JSON, no explanations or extra text.
         if self.zip_mode:
             return (
                 self.base_instructions_zip()
-                + "\n"
+                + "<p>"
                 + self.pattern_header()
-                + f"\nGoal programming lenguaje: {self.lang}\n"
-                + "Project context:\n"
-                + (self.contexto or "(not adicional context)") + "\n"
+                + f"<p>Goal programming lenguaje: {self.lang}<p>"
+                + "Project context:<p>"
+                + (self.contexto or "(not adicional context)") + "<p>"
             )
         else:
             return (

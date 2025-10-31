@@ -1,5 +1,5 @@
 from .base_provider import BaseProvider
-from langchain_anthropic import ChatAnthropic
+from anthropic import Anthropic
 import streamlit as st
 import os
 
@@ -9,11 +9,19 @@ class AnthropicProvider(BaseProvider):
         anthropic_key = st.secrets.get("ANTHROPIC_API_KEY", os.getenv("ANTHROPIC_API_KEY"))
         if not anthropic_key:
             raise ValueError("Falta ANTHROPIC_API_KEY.")
-        self.llm = ChatAnthropic(
-            model=model,
-            api_key=anthropic_key,
-            temperature=temperature
-        )
+        # Cliente de Anthropic directo (mejor control)
+        self.client = Anthropic(api_key=anthropic_key)
+        self.model = model
+        self.temperature = temperature
+        
 
     def invoke(self, prompt: str) -> str:
-        return self.llm.invoke(prompt).content
+        message = self.client.messages.create(
+            model=self.model,
+            max_tokens=16000,
+            temperature=self.temperature,
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
+        )
+        return message.content[0].text
