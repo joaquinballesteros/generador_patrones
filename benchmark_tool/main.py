@@ -1,0 +1,35 @@
+from pathlib import Path
+from benchmark.benchmark_runner import BenchmarkRunner
+from benchmark.tests.structural_tests import CompilationTest
+# Importaríamos más pruebas aquí
+# from benchmark.tests.structural_tests import ClassExistsTest
+
+# 1. Definimos las pruebas que queremos ejecutar
+#    (Esto vendría de 'strategy_pattern_suite.py' en el futuro)
+strategy_suite = [
+    CompilationTest(),
+    # ClassExistsTest("IStrategy"),
+    # ClassExistsTest("ShoppingCartContext"),
+]
+
+# 2. Definimos el proyecto que queremos probar
+project_file = Path("project_zips/strategy_python_v1.zip")
+
+
+# 3. Creamos el Runner y ejecutamos
+if __name__ == "__main__":
+    
+    # --- Simulación de setup (crear el proyecto falso) ---
+    # fake_project_dir = Path(project_file.stem)
+    # fake_project_dir.mkdir(exist_ok=True)
+    # (fake_project_dir / "requirements.txt").touch()
+    # (fake_project_dir / "main.py").write_text("print('Hello World')\n# Sintaxis válida")
+    # --- Fin de la simulación ---
+    
+    
+    runner = BenchmarkRunner()
+    final_results = runner.run_suite(project_file, strategy_suite)
+    
+    print("\n=== Resultados Finales ===")
+    for res in final_results:
+        print(res)
