@@ -26,6 +26,11 @@ class LanguageHandler(ABC):
         pass
 
     @abstractmethod
+    def run_conformance_test(self, project_path: Path, template_name: str) -> TestResult:
+        """Runs a conformance test based on a provided template."""
+        pass
+
+    @abstractmethod
     def analyze_code_structure(self, project_path: Path) -> dict[Any, Any]:
         """Analyzes the AST, counts lines, etc. Returns metadata for other tests."""
         pass

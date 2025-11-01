@@ -26,7 +26,7 @@ class MethodExistsTest(BenchmarkTest):
             result = TestResult(self.name, False, f"Class '{self.class_name}' NOT found.")
         else:
             # It's identical to FieldExistsTest, just changes the key
-            found_methods = class_info[self.class_name].get("methods", [])
+            found_methods = class_info[self.class_name].get("methods", {}).keys()
             if self.method_name in found_methods:
                 result = TestResult(self.name, True, "Method found.")
             else:

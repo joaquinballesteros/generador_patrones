@@ -51,7 +51,7 @@ class BenchmarkRunner:
 
         print(f'➡️ Test suite completed.')
         print(f"⚙️ Cleaning up temporary files in {project_path}...")
-        remove_directory_recursively(project_path)
+        #remove_directory_recursively(project_path)
         print("--- Benchmark Finalizado ---")
         return self.results
     

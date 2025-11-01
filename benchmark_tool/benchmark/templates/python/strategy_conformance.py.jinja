@@ -1,0 +1,64 @@
+"""
+Este test de conformidad ha sido generado dinámicamente.
+"""
+import pytest
+from unittest.mock import MagicMock, patch
+
+# --- ¡Importaciones 100% Dinámicas! ---
+try:
+    from {{ context_module }} import {{ context_class }}
+    from {{ interface_module }} import {{ interface_class }}
+    from {{ concrete_1_module }} import {{ concrete_1_class }}
+    from {{ concrete_2_module }} import {{ concrete_2_class }}
+except ImportError as e:
+    pytest.fail(f"Fallo al importar clases (módulos generados dinámicamente): {e}")
+
+
+def test_strategy_conformance_switching():
+    # 1. Creamos las estrategias
+    strategy_1 = {{ concrete_1_class }}()
+    strategy_2 = {{ concrete_2_class }}()
+
+    # 2. Asignamos mocks para espiar (usando el nombre dinámico del método)
+    strategy_1.{{ interface_exec }} = MagicMock()
+    strategy_2.{{ interface_exec }} = MagicMock()
+
+    # 3. Creamos el contexto
+    with patch.object({{ context_class }}, '__init__', MagicMock(return_value=None)):
+        instance = {{ context_class }}()
+
+    # Debemos establecer la estrategia usando el setter.
+    try:
+        instance.{{ context_setter }}(strategy_1)
+    except Exception as e:
+        pytest.fail(f"Fallo al llamar al método setter {{ context_setter }}: {e}")
+
+    # --- ¡GENERACIÓN DINÁMICA DE ARGUMENTOS! ---
+    {% set dummy_args = [] %}
+    {% for arg_name in context_exec_args %}
+        {% do dummy_args.append(MagicMock(name="'" + arg_name + "'")) %}
+    {% endfor %}
+
+    # 3. Ejecutamos (pasando los mocks como argumentos)
+    try:
+        # Esto llamará a: instance.checkout(mock_amount, mock_currency, ...)
+        instance.{{ context_exec }}(*{{ dummy_args }})
+    except Exception as e:
+        pytest.fail(f"Fallo al llamar a {{ context_exec }} con args simulados: {e}")
+
+    # 4. Verificamos la delegación (sin importar los args)
+    strategy_1.{{ interface_exec }}.assert_called_once()
+    strategy_2.{{ interface_exec }}.assert_not_called()
+
+    # 5. Cambiamos la estrategia
+    instance.{{ context_setter }}(strategy_2)
+    
+    # 6. Ejecutamos de nuevo (reutilizamos los mismos dummies)
+    try:
+        instance.{{ context_exec }}(*{{ dummy_args }})
+    except Exception as e:
+        pytest.fail(f"Fallo al llamar a {{ context_exec }} con args simulados: {e}")
+    
+    # 7. Verificamos de nuevo
+    strategy_1.{{ interface_exec }}.assert_called_once() # Sigue en 1
+    strategy_2.{{ interface_exec }}.assert_called_once() # Ahora es 1

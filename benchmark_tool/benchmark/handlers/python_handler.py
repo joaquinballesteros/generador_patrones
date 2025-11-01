@@ -1,7 +1,11 @@
 import subprocess
 import sys
 import ast
+import os
 from pathlib import Path
+from typing import Any, Optional
+
+import jinja2
 
 from benchmark.core import TestResult
 from benchmark.handlers import LanguageHandler
@@ -17,6 +21,11 @@ class ClassFinder(ast.NodeVisitor):
     def __init__(self):
         # La estructura de class_info ahora es más rica
         self.class_info = {} # { "ClassName": {"bases": [], "attributes": {}, "methods": []} }
+        self.current_module: str | None = None
+
+    def set_current_module(self, module_path: str) -> None:
+        """Establece el módulo que se está parseando AHORA."""
+        self.current_module = module_path
 
     def _get_node_name(self, node) -> str | None:
         """
@@ -82,7 +91,8 @@ class ClassFinder(ast.NodeVisitor):
         class_data = {
             "bases": base_names,
             "attributes": {}, # <-- Ahora es un dict
-            "methods": []
+            "methods": {},
+            "module_path": self.current_module
         }
         self.class_info[class_name] = class_data
 
@@ -91,7 +101,14 @@ class ClassFinder(ast.NodeVisitor):
             attr_data = {"annotated_type": None, "inferred_type": None}
 
             if isinstance(item, ast.FunctionDef):
-                class_data["methods"].append(item.name)
+                method_name = item.name
+                # Extraemos todos los args posicionales que NO sean 'self'
+                arg_names = [
+                    arg.arg for arg in item.args.args 
+                    if arg.arg != 'self'
+                ]
+                # Guardamos los metadatos del método
+                class_data["methods"][method_name] = {"args": arg_names}
                 if item.name == "__init__":
                     # Analiza 'self.x' DENTRO de __init__
                     self._find_init_attributes(item, class_data["attributes"])
@@ -182,6 +199,7 @@ class PythonHandler(LanguageHandler):
 
     def run_compilation(self, project_path: Path) -> TestResult:
         """For Python, 'compilation' means checking syntax. We use compileall."""
+        name = "Compilation"
         print(f"  ⚙️ Compiling (syntax check) {project_path}...")
         try:
             # Run the 'compileall' module as a subprocess
@@ -189,16 +207,98 @@ class PythonHandler(LanguageHandler):
                 [sys.executable, "-m", "compileall", "-q", str(project_path)],
                 capture_output=True, text=True, check=True, timeout=10
             )
-            return TestResult("Compilation", True, "Syntax OK.")
+            return TestResult(name, True, "Syntax OK.")
         
         except subprocess.CalledProcessError as e:
-            return TestResult("Compilation", False, "Syntax error.", details={'error': e.stderr})
+            return TestResult(name, False, "Syntax error.", details={'error': e.stderr})
         except subprocess.TimeoutExpired:
-            return TestResult("Compilation", False, "Timeout during compilation.")
+            return TestResult(name, False, "Timeout during compilation.")
 
     def run_behavioral_tests(self, project_path: Path) -> TestResult:
-        # LLogic to run 'pytest' and parse the output
-        pass
+        """Execute the unit test suite of the project using pytest."""
+        name = "Unit Test Suite"
+        print(f"  ⚙️ Executing 'pytest' in {project_path}...")
+        try:
+            # Usamos el ejecutable de Python actual para lanzar pytest
+            # Esto asume que 'pytest' está disponible en el entorno.
+            result = subprocess.run(
+                [sys.executable, "-m", "pytest", str(project_path)],
+                capture_output=True, text=True, timeout=60
+            )
+            
+            # Pytest devuelve un código de salida 0 si todo pasa.
+            if result.returncode == 0:
+                return TestResult(name, True, "All unit tests passed.",
+                                  details={"stdout": result.stdout})
+            else:
+                # Cualquier otro código (1, 2, 5) significa fallos o errores.
+                return TestResult(name, False, "Some unit tests failed.",
+                                  details={"stdout": result.stdout, "stderr": result.stderr})
+        
+        except subprocess.TimeoutExpired:
+            return TestResult(name, False, "Timeout during test execution.")
+        except Exception as e:
+            return TestResult(name, False, f"Error executing pytest: {e}")
+    
+    
+    def run_conformance_test(self, 
+                             project_path: Path, 
+                             template_name: str,
+                             context_data: Optional[dict[str, Any]] = None) -> TestResult:
+        """Render a Jinja template, copy it to the project, and run it."""
+        name = "Unit Test Suite"
+        print(f"  ⚙️ Rendering and executing conformance test ('{template_name}')...")
+        
+        target_filename = f"benchmark_conformance_test.py"
+        target_path = project_path / target_filename
+
+        try:
+            # 1. Definir la ruta a las plantillas
+            base_dir = Path(__file__).parent.parent # Sale a /benchmark
+            template_dir = base_dir / "templates" / "python"
+
+            # 2. Configurar el entorno (como en tu ejemplo)
+            template_loader = jinja2.FileSystemLoader(searchpath=template_dir)
+            jinja_environment = jinja2.Environment(
+                loader=template_loader,
+                trim_blocks=True,       # Buenas prácticas
+                lstrip_blocks=True,      # Buenas prácticas
+                extensions=['jinja2.ext.do']
+            )
+
+            # 3. Cargar la plantilla
+            template = jinja_environment.get_template(template_name)
+            
+            # 4. Renderizarla con los datos
+            rendered_test_code = template.render(context_data or {})
+            
+            # 5. Escribir el test renderizado en el proyecto
+            # (Usando write_text que es más limpio que open/write)
+            target_path.write_text(rendered_test_code, encoding="utf-8")
+
+            # 6. Ejecutar Pytest SOLO en ese fichero
+            result = subprocess.run(
+                [sys.executable, "-m", "pytest", "-v", str(target_path)],
+                capture_output=True, text=True, timeout=60
+            )
+            if result.returncode == 0:
+                return TestResult(name, True, "Conformity test passed.",
+                                  details={"stdout": result.stdout})
+            else:
+                return TestResult(name, False, "Conformity test failed.",
+                                  details={"stdout": result.stdout, "stderr": result.stderr})
+        
+        except Exception as e:
+            if isinstance(e, jinja2.TemplateNotFound):
+                return TestResult(name, False, f"Template error: Not found '{template_name}' in {template_dir}")
+            return TestResult(name, False, f"Error executing conformance test: {e}")
+
+        finally:
+            pass
+            # 7. Limpiar (borrar el test generado)
+            #if target_path.exists():
+            #    os.remove(target_path)
+
 
     def analyze_code_structure(self, project_path: Path) -> dict:
         """Analyzes all .py files using AST to extract the structure (class names, etc.)."""
@@ -208,6 +308,9 @@ class PythonHandler(LanguageHandler):
 
         for py_file in project_path.rglob("*.py"):
             try:
+                module_path_str = _file_path_to_module_path(project_path, py_file)
+                visitor.set_current_module(module_path_str)
+
                 content = py_file.read_text(encoding="utf-8")
                 tree = ast.parse(content, filename=str(py_file))
                 visitor.visit(tree)
@@ -276,3 +379,22 @@ def configure_python_environment(project_directory: str | Path, env_name: str = 
     except subprocess.CalledProcessError as e:
         print(f"  ❌ Error installing dependencies. Command failed: {e}")
         return False
+
+
+def _file_path_to_module_path(project_root: Path, file_path: Path) -> str:
+    """
+    Convierte una ruta de fichero (ej: /proj/src/utils.py)
+    en una ruta de módulo (ej: src.utils).
+    """
+    # 1. Obtiene la ruta relativa: src/utils.py
+    relative_path = file_path.relative_to(project_root)
+    
+    # 2. Quita la extensión .py: src/utils
+    module_path = relative_path.with_suffix("")
+    
+    # 3. Si es __init__.py, apunta al directorio padre
+    if module_path.name == "__init__":
+        module_path = module_path.parent
+        
+    # 4. Convierte separadores de OS a puntos: src.utils
+    return str(module_path).replace(os.path.sep, '.')
