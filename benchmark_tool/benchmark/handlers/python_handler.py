@@ -241,10 +241,10 @@ class PythonHandler(LanguageHandler):
             return TestResult(name, False, f"Error executing pytest: {e}")
     
     
-    def run_conformance_test(self, 
-                             project_path: Path, 
-                             template_name: str,
-                             context_data: Optional[dict[str, Any]] = None) -> TestResult:
+    def run_conformance_tests(self, 
+                              project_path: Path, 
+                              template_name: str,
+                              context_data: Optional[dict[str, Any]] = None) -> TestResult:
         """Render a Jinja template, copy it to the project, and run it."""
         name = "Unit Test Suite"
         print(f"  ⚙️ Rendering and executing conformance test ('{template_name}')...")

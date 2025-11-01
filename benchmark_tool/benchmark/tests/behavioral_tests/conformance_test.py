@@ -56,7 +56,7 @@ class ConformanceTest(BenchmarkTest):
             return TestResult(self.name, False, msg)
 
         # 3. Llamamos al handler con el contexto COMPLETO
-        result = handler.run_conformance_test(
+        result = handler.run_conformance_tests(
             project_path, 
             template_name=self.template_name,
             context_data=context_data

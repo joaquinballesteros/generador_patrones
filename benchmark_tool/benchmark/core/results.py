@@ -17,3 +17,12 @@ class TestResult:
     def __repr__(self) -> str:
         status = "✅ SUCCESS" if self.success else "❌ FAILURE"
         return f"[{status}] {self.test_name}: {self.message}"
+    
+    def to_dict(self) -> dict:
+        """Returns a JSON-serializable version of the result."""
+        return {
+            "test_name": self.test_name,
+            "success": self.success,
+            "message": self.message,
+            "details": self.details or {}
+        }

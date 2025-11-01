@@ -6,16 +6,12 @@ from benchmark.handlers import LanguageHandler
 
 
 class BenchmarkTest(ABC):
-    """
-    Define la 'Estrategia' para una prueba de benchmark específica.
-    """
+    """Define the 'Test' for a specific benchmark."""
     
     def __init__(self, name: str):
         self.name = name
 
     @abstractmethod
     def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
-        """
-        Ejecuta esta prueba específica usando el handler apropiado.
-        """
+        """Execute this specific test using the appropriate handler."""
         pass

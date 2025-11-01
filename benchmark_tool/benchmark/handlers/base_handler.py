@@ -26,7 +26,7 @@ class LanguageHandler(ABC):
         pass
 
     @abstractmethod
-    def run_conformance_test(self, project_path: Path, template_name: str) -> TestResult:
+    def run_conformance_tests(self, project_path: Path, template_name: str) -> TestResult:
         """Runs a conformance test based on a provided template."""
         pass
 
