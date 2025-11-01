@@ -2,7 +2,8 @@ from pathlib import Path
 from benchmark.benchmark_runner import BenchmarkRunner
 from benchmark.tests.structural_tests import (
     CompilationTest,
-    ClassExistsTest
+    ClassExistsTest,
+    ClassInheritsTest
 )
 # Importaríamos más pruebas aquí
 # from benchmark.tests.structural_tests import ClassExistsTest
@@ -17,7 +18,13 @@ strategy_suite = [
     ClassExistsTest("PostOrderEvaluation"),     # Estrategia Concreta 2
 
     # Ejemplo de cómo probar que algo NO existe (anti-pattern)
-    ClassExistsTest("Strategy", required=False)
+    ClassExistsTest("Strategy", required=False),
+
+    ClassInheritsTest(child_class="InOrderEvaluation", parent_class="EvaluationStrategy"),
+    ClassInheritsTest(child_class="PostOrderEvaluation", parent_class="EvaluationStrategy"),
+    
+    # También podemos probar que el Contexto NO hereda (si quisiéramos)
+    ClassInheritsTest(child_class="ExpressionTree", parent_class="EvaluationStrategy")
 ]
 
 # 2. Definimos el proyecto que queremos probar

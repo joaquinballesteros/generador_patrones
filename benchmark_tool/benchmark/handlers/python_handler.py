@@ -9,15 +9,32 @@ from benchmark.handlers import LanguageHandler
 
 class ClassFinder(ast.NodeVisitor):
     """
-    Un visitante de AST (Patrón Visitor) que recorre el árbol 
-    y recopila los nombres de todas las clases que encuentra.
+    Un visitante de AST que recopila información de las clases, 
+    incluyendo sus clases base.
     """
     def __init__(self):
-        self.found_classes = []
+        # Almacenará: 
+        # { 
+        #   "ClassName": {"bases": ["Base1", "Base2"]},
+        #   "OtherClass": {"bases": []}
+        # }
+        self.class_info = {}
 
     def visit_ClassDef(self, node: ast.ClassDef):
-        # 'node.name' es el nombre de la clase (ej: "ShoppingCart")
-        self.found_classes.append(node.name)
+        class_name = node.name
+        
+        # Extraemos los nombres de las clases base
+        # node.bases es una lista de nodos. Nos interesan los ast.Name
+        # Ej: class MiClase(Base1, Base2): ...
+        base_names = []
+        for base in node.bases:
+            if isinstance(base, ast.Name):
+                base_names.append(base.id)
+            # Ojo: esto no captura herencia de módulos (ej: mod.Base)
+            # pero es un excelente punto de partida.
+        
+        self.class_info[class_name] = {"bases": base_names}
+        
         # Continuamos visitando por si hay clases anidadas
         self.generic_visit(node)
 
@@ -56,27 +73,18 @@ class PythonHandler(LanguageHandler):
 
         visitor = ClassFinder()
 
-        # We use rglob() to recursively search all .py files
         for py_file in project_path.rglob("*.py"):
             try:
                 with open(py_file, "r", encoding="utf-8") as f:
                     content = f.read()
-                    # 2. Parse the file content
                     tree = ast.parse(content, filename=str(py_file))
-                    # 3. "Visit" the tree with our class finder
                     visitor.visit(tree)
-            except SyntaxError as e:
-                # Important: a file may have bad syntax
-                print(f"Warning: Syntax error in {py_file}, skipping. {e}")
             except Exception as e:
-                print(f"Warning: Could not read or parse {py_file}. {e}")
-
-        # 4. Return the metadata found in a dictionary
+                print(f"Advertencia: No se pudo parsear {py_file}. {e}")
+        
+        # Devolvemos la nueva estructura de datos
         return {
-            "classes": visitor.found_classes
-            # In the future, we could add:
-            # "functions": visitor.found_functions,
-            # "imports": visitor.found_imports
+            "class_info": visitor.class_info
         }
 
 
