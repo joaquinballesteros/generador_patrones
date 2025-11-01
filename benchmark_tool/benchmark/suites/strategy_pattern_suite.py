@@ -5,7 +5,8 @@ from benchmark.tests.structural_tests import (
     FieldExistsTest, 
     MethodExistsTest, 
     FieldTypeTest,
-    InterfaceContractTest
+    InterfaceContractTest,
+    CodeMetricsTest
 )
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest
 
@@ -24,6 +25,7 @@ def get_suite():
 
     return [
         # --- Prueba 1: Compilación ---
+        CodeMetricsTest(),
         CompilationTest(),
         
         # --- Pruebas 2: Existencia de Clases Clave ---

@@ -88,11 +88,14 @@ class ClassFinder(ast.NodeVisitor):
         class_name = node.name
         base_names = [self._get_node_name(b) for b in node.bases if self._get_node_name(b)]
         
+        is_interface = "ABC" in base_names # or class_name.startswith("I")
+
         class_data = {
             "bases": base_names,
             "attributes": {}, # <-- Ahora es un dict
             "methods": {},
-            "module_path": self.current_module
+            "module_path": self.current_module,
+            "is_interface_heuristic": is_interface
         }
         self.class_info[class_name] = class_data
 
@@ -306,8 +309,21 @@ class PythonHandler(LanguageHandler):
 
         visitor = ClassFinder()
 
+        total_loc = 0
+        total_comment_lines = 0
+        file_count = 0
+
         for py_file in project_path.rglob("*.py"):
+
+            file_count += 1
             try:
+                # Metric calculation
+                content = py_file.read_text(encoding="utf-8")
+                lines = content.splitlines()
+                total_loc += len(lines)
+                total_comment_lines += sum(1 for line in lines if line.strip().startswith('#'))
+
+                # AST visitation
                 module_path_str = _file_path_to_module_path(project_path, py_file)
                 visitor.set_current_module(module_path_str)
 
@@ -317,8 +333,31 @@ class PythonHandler(LanguageHandler):
             except Exception as e:
                 print(f"Advertencia: No se pudo parsear {py_file}. {e}")
         
+        total_classes = len(visitor.class_info)
+        total_methods = 0
+        total_interfaces = 0
+        
+        for data in visitor.class_info.values():
+            total_methods += len(data.get("methods", {}))
+            if data.get("is_interface_heuristic", False):
+                total_interfaces += 1
+        
+        # 2. Número de clases "concretas" (no interfaces)
+        concrete_classes = total_classes - total_interfaces
+
+        # Devolvemos el diccionario de métricas completo
         return {
-            "class_info": visitor.class_info
+            "class_info": visitor.class_info,
+            "metrics": {
+                "file_count": file_count, # Num. ficheros del lenguaje (Python)
+                "total_loc": total_loc,
+                "comment_loc": total_comment_lines,
+                "code_loc": total_loc - total_comment_lines,
+                "total_classes": total_classes,
+                "interface_count": total_interfaces, # Num. de interfaces
+                "concrete_class_count": concrete_classes, # Num. de clases
+                "method_count": total_methods # Num. de métodos
+            }
         }
 
 
