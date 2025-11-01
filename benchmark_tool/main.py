@@ -5,7 +5,8 @@ from benchmark.tests.structural_tests import (
     ClassExistsTest,
     ClassInheritsTest,
     FieldExistsTest,
-    MethodExistsTest
+    MethodExistsTest,
+    FieldTypeTest
 )
 # Importaríamos más pruebas aquí
 # from benchmark.tests.structural_tests import ClassExistsTest
@@ -42,6 +43,13 @@ strategy_suite = [
     MethodExistsTest(class_name="ExpressionTree", method_name="evaluate"),
     # El método de la interfaz que deben implementar las estrategias
     MethodExistsTest(class_name="EvaluationStrategy", method_name="evaluate"),
+
+    # 5. Tipo de Campo (El campo '_strategy' debe ser del tipo 'EvaluationStrategy')
+    FieldTypeTest(
+        class_name="ExpressionTree", 
+        field_name="_strategy", 
+        expected_type="EvaluationStrategy"
+    )
 ]
 
 # 2. Definimos el proyecto que queremos probar

@@ -12,70 +12,164 @@ class ClassFinder(ast.NodeVisitor):
     Visitante de AST que recopila info de clases:
     - Clases base
     - Métodos
-    - Atributos (de __init__ y de clase)
+    - Atributos (con tipo anotado e inferido)
     """
     def __init__(self):
-        self.class_info = {}
+        # La estructura de class_info ahora es más rica
+        self.class_info = {} # { "ClassName": {"bases": [], "attributes": {}, "methods": []} }
+
+    def _get_node_name(self, node) -> str | None:
+        """
+        Helper para extraer un nombre de un nodo AST, 
+        desempaquetando Optional[T], Union[T, None] y T | None.
+        """
+        
+        # Caso Base 1: Nombre simple
+        if isinstance(node, ast.Name):
+            return node.id  # Ej: IPaymentStrategy
+
+        # Caso Base 2: Atributo
+        if isinstance(node, ast.Attribute):
+            return node.attr # Ej: typing.List -> List
+
+        # Caso Base 3: Llamada a constructor
+        if isinstance(node, ast.Call):
+            # Ej: CreditCardPayment() -> "CreditCardPayment"
+            return self._get_node_name(node.func)
+
+        # Caso Base 4: El tipo 'None'
+        if isinstance(node, ast.Constant) and node.value is None:
+            return "None"
+
+        # --- NUEVA LÓGICA ---
+
+        # Caso 1: Optional[Type] o Union[Type, None] (Python < 3.10)
+        if isinstance(node, ast.Subscript):
+            value_name = self._get_node_name(node.value)
+            
+            # Si es Optional[X] o Union[X, Y, ...]
+            if value_name in ('Optional', 'Union'):
+                # 'node.slice' puede ser un solo nodo (Optional) o una Tupla (Union)
+                if isinstance(node.slice, ast.Tuple): # Union[X, Y, ...]
+                    # Buscamos el primer tipo que NO sea None
+                    for el in node.slice.elts:
+                        type_name = self._get_node_name(el)
+                        if type_name != "None":
+                            return type_name # Devolvemos el primer tipo no-None
+                else: 
+                    # Es Optional[X], el slice es solo X
+                    return self._get_node_name(node.slice) 
+
+        # Caso 2: Type | None (Python 3.10+)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            left_type = self._get_node_name(node.left)
+            right_type = self._get_node_name(node.right)
+            
+            # Devuelve el que no sea 'None'
+            if left_type != "None":
+                return left_type
+            if right_type != "None":
+                return right_type
+        
+        # --- FIN NUEVA LÓGICA ---
+        
+        return None # No pudimos inferir un nombre simple
 
     def visit_ClassDef(self, node: ast.ClassDef):
         class_name = node.name
-        base_names = [base.id for base in node.bases if isinstance(base, ast.Name)]
+        base_names = [self._get_node_name(b) for b in node.bases if self._get_node_name(b)]
         
         class_data = {
             "bases": base_names,
-            "attributes": [], # Para 'self.x' o 'x: int'
-            "methods": []     # Para 'def my_method(...)'
+            "attributes": {}, # <-- Ahora es un dict
+            "methods": []
         }
         self.class_info[class_name] = class_data
 
-        # Iteramos manualmente el cuerpo de la clase (node.body)
         for item in node.body:
+            attr_name = None
+            attr_data = {"annotated_type": None, "inferred_type": None}
+
             if isinstance(item, ast.FunctionDef):
-                # 1. Es un método
                 class_data["methods"].append(item.name)
-                
-                # 2. Si es __init__, buscar atributos de instancia
                 if item.name == "__init__":
+                    # Analiza 'self.x' DENTRO de __init__
                     self._find_init_attributes(item, class_data["attributes"])
             
-            # 3. Atributo de clase con type hint: 'name: str'
-            elif (isinstance(item, ast.AnnAssign) and 
-                  isinstance(item.target, ast.Name)):
-                attr_name = item.target.id
-                if attr_name not in class_data["attributes"]:
-                    class_data["attributes"].append(attr_name)
+            # Atributo de clase con type hint: 'name: str' o 'name: str = "val"'
+            elif isinstance(item, ast.AnnAssign):
+                if isinstance(item.target, ast.Name):
+                    attr_name = item.target.id
+                    attr_data["annotated_type"] = self._get_node_name(item.annotation)
+                    if item.value: # Si tiene un valor asignado (name: str = "val")
+                        attr_data["inferred_type"] = self._get_node_name(item.value)
                     
-            # 4. Atributo de clase simple: 'name = "value"'
-            elif (isinstance(item, ast.Assign) and 
-                  len(item.targets) == 1 and 
-                  isinstance(item.targets[0], ast.Name)):
-                attr_name = item.targets[0].id
-                if attr_name not in class_data["attributes"]:
-                    class_data["attributes"].append(attr_name)
+            # Atributo de clase simple: 'name = "value"'
+            elif isinstance(item, ast.Assign):
+                if len(item.targets) == 1 and isinstance(item.targets[0], ast.Name):
+                    attr_name = item.targets[0].id
+                    attr_data["inferred_type"] = self._get_node_name(item.value)
+            
+            if attr_name:
+                self.class_info[class_name]["attributes"][attr_name] = attr_data
 
-        # No llamamos a generic_visit, ya que hemos iterado manualmente
-        # el cuerpo de la clase.
+    def _find_init_attributes(self, 
+                              init_node: ast.FunctionDef, 
+                              attributes_dict: dict):
+        """
+        Helper para buscar 'self.x' en __init__, AHORA consciente
+        de los type hints de los parámetros de __init__.
+        """
+        
+        # 1. Creamos un mapa de los type hints de los parámetros
+        param_type_hints = {}
+        for arg in init_node.args.args:
+            if arg.arg == 'self':
+                continue
+            if arg.annotation:
+                param_type_hints[arg.arg] = self._get_node_name(arg.annotation)
+            else:
+                param_type_hints[arg.arg] = None # No hint
 
-    def _find_init_attributes(self, init_node: ast.FunctionDef, attributes_list: list):
-        """Helper para buscar 'self.x' en el cuerpo de __init__."""
+        # 2. Iteramos el cuerpo de __init__ (como antes)
         for stmt in init_node.body:
             attr_name = None
-            # Buscar 'self.x = ...' (ast.Assign)
-            if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and
+            attr_data = {"annotated_type": None, "inferred_type": None}
+            assigned_value_name = None # El nombre de lo que se asigna
+
+            # Case 1: self.x: Type = ... (AnnAssign)
+            if (isinstance(stmt, ast.AnnAssign) and
+                isinstance(stmt.target, ast.Attribute) and
+                isinstance(stmt.target.value, ast.Name) and
+                stmt.target.value.id == "self"):
+                
+                attr_name = stmt.target.attr
+                attr_data["annotated_type"] = self._get_node_name(stmt.annotation)
+                if stmt.value:
+                    assigned_value_name = self._get_node_name(stmt.value)
+            
+            # Case 2: self.x = ... (Assign)
+            elif (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and
                 isinstance(stmt.targets[0], ast.Attribute) and
                 isinstance(stmt.targets[0].value, ast.Name) and
                 stmt.targets[0].value.id == "self"):
+                
                 attr_name = stmt.targets[0].attr
-            
-            # Buscar 'self.x: type = ...' (ast.AnnAssign)
-            elif (isinstance(stmt, ast.AnnAssign) and
-                  isinstance(stmt.target, ast.Attribute) and
-                  isinstance(stmt.target.value, ast.Name) and
-                  stmt.target.value.id == "self"):
-                attr_name = stmt.target.attr
-            
-            if attr_name and attr_name not in attributes_list:
-                attributes_list.append(attr_name)
+                assigned_value_name = self._get_node_name(stmt.value)
+
+            # 3. Lógica de Inferencia (¡Aquí está la magia!)
+            if assigned_value_name:
+                # Si el valor asignado (ej: 'initial_strategy')
+                # estaba en los parámetros de __init__...
+                if assigned_value_name in param_type_hints:
+                    # ... usamos el type hint de ESE parámetro.
+                    attr_data["inferred_type"] = param_type_hints[assigned_value_name]
+                else:
+                    # ... si no, es una asignación normal (ej: CreditCardPayment())
+                    attr_data["inferred_type"] = assigned_value_name
+
+            if attr_name and attr_name not in attributes_dict:
+                attributes_dict[attr_name] = attr_data
 
 
 class PythonHandler(LanguageHandler):

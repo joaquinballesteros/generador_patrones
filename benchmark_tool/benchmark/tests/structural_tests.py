@@ -136,7 +136,7 @@ class FieldExistsTest(BenchmarkTest):
         if self.class_name not in class_info:
             result = TestResult(self.name, False, f"Clase '{self.class_name}' NO encontrada.")
         else:
-            found_fields = class_info[self.class_name].get("attributes", [])
+            found_fields = class_info[self.class_name].get("attributes", {}).keys()
             if self.field_name in found_fields:
                 result = TestResult(self.name, True, "Campo de composición encontrado.")
             else:
@@ -179,3 +179,84 @@ class MethodExistsTest(BenchmarkTest):
         
         result.test_name = self.name
         return result
+
+
+class FieldTypeTest(BenchmarkTest):
+    """
+    Prueba que si un campo tiene un tipo compatible (por anotación o
+    inferencia), verificando la herencia.
+    """
+    
+    def __init__(self, class_name: str, field_name: str, expected_type: str):
+        self.class_name = class_name
+        self.field_name = field_name
+        self.expected_type = expected_type
+        super().__init__(name=f"Revisar Tipo Campo: '{class_name}.{field_name}' es '{expected_type}'")
+
+    def _check_inheritance(self, 
+                           start_type: str, 
+                           target_type: str, 
+                           class_info: dict) -> bool:
+        """
+        Helper recursivo para ver si start_type es o hereda de target_type.
+        """
+        if not start_type:
+            return False
+        
+        # 1. Comprobación directa
+        if start_type == target_type:
+            return True
+        
+        # 2. Comprobación recursiva de herencia
+        if start_type in class_info:
+            bases = class_info[start_type].get("bases", [])
+            for base in bases:
+                if self._check_inheritance(base, target_type, class_info):
+                    return True
+        return False
+
+    def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
+        print(f"Ejecutando {self.name}...")
+        try:
+            metadata = handler.analyze_code_structure(project_path)
+        except Exception as e:
+            result = TestResult(self.name, False, f"Fallo el análisis AST: {e}")
+            return result
+
+        class_info = metadata.get("class_info", {})
+
+        # 1. Validar que la clase y el campo existen
+        if self.class_name not in class_info:
+            return TestResult(self.name, False, f"Clase '{self.class_name}' NO encontrada.")
+        
+        attributes = class_info[self.class_name].get("attributes", {})
+        if self.field_name not in attributes:
+            return TestResult(self.name, False, f"Campo '{self.field_name}' NO encontrado.")
+
+        # 2. Extraer tipos
+        attr_data = attributes[self.field_name]
+        annotated_type = attr_data.get("annotated_type")
+        inferred_type = attr_data.get("inferred_type")
+        
+        if not annotated_type and not inferred_type:
+            return TestResult(self.name, False, "No se pudo determinar el tipo (ni anotado ni inferido).")
+
+        # 3. Comprobar compatibilidad (¡La lógica clave!)
+        
+        # Comprobar tipo anotado (si existe)
+        compatible_by_annotation = self._check_inheritance(
+            annotated_type, self.expected_type, class_info
+        )
+        
+        # Comprobar tipo inferido (si existe)
+        compatible_by_inference = self._check_inheritance(
+            inferred_type, self.expected_type, class_info
+        )
+
+        if compatible_by_annotation or compatible_by_inference:
+            details = f"Anotado: '{annotated_type}', Inferido: '{inferred_type}'"
+            return TestResult(self.name, True, f"Tipo compatible con '{self.expected_type}'.", details)
+        else:
+            details = f"Se esperaba '{self.expected_type}'. "
+            details += f"Anotado: '{annotated_type}', Inferido: '{inferred_type}'"
+            return TestResult(self.name, False, "Tipo de campo incompatible.", details)
