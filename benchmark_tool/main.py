@@ -3,7 +3,9 @@ from benchmark.benchmark_runner import BenchmarkRunner
 from benchmark.tests.structural_tests import (
     CompilationTest,
     ClassExistsTest,
-    ClassInheritsTest
+    ClassInheritsTest,
+    FieldExistsTest,
+    MethodExistsTest
 )
 # Importaríamos más pruebas aquí
 # from benchmark.tests.structural_tests import ClassExistsTest
@@ -12,6 +14,7 @@ from benchmark.tests.structural_tests import (
 #    (Esto vendría de 'strategy_pattern_suite.py' en el futuro)
 strategy_suite = [
     CompilationTest(),
+    # 1. Existencia de Clases
     ClassExistsTest("ExpressionTree"),      # El "Contexto"
     ClassExistsTest("EvaluationStrategy"),  # La "Estrategia" (interfaz)
     ClassExistsTest("InOrderEvaluation"), # Estrategia Concreta 1
@@ -20,11 +23,25 @@ strategy_suite = [
     # Ejemplo de cómo probar que algo NO existe (anti-pattern)
     ClassExistsTest("Strategy", required=False),
 
+    # 2. Herencia (Implementación de Interfaz)
     ClassInheritsTest(child_class="InOrderEvaluation", parent_class="EvaluationStrategy"),
     ClassInheritsTest(child_class="PostOrderEvaluation", parent_class="EvaluationStrategy"),
     
     # También podemos probar que el Contexto NO hereda (si quisiéramos)
-    ClassInheritsTest(child_class="ExpressionTree", parent_class="EvaluationStrategy")
+    ClassInheritsTest(child_class="ExpressionTree", parent_class="EvaluationStrategy"),
+
+    # 3. Composición (El Contexto TIENE-UNA Estrategia)
+    # Buscamos el atributo '_strategy'. El guion bajo es una convención común.
+    FieldExistsTest(class_name="ExpressionTree", field_name="_strategy"),
+
+    # 4. Interfaz (Métodos requeridos)
+    # El método para cambiar la estrategia
+    MethodExistsTest(class_name="ExpressionTree", method_name="setStrategy"),
+    MethodExistsTest(class_name="ExpressionTree", method_name="set_strategy"),
+    # El método que delega la ejecución
+    MethodExistsTest(class_name="ExpressionTree", method_name="evaluate"),
+    # El método de la interfaz que deben implementar las estrategias
+    MethodExistsTest(class_name="EvaluationStrategy", method_name="evaluate"),
 ]
 
 # 2. Definimos el proyecto que queremos probar

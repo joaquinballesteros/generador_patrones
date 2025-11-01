@@ -9,34 +9,73 @@ from benchmark.handlers import LanguageHandler
 
 class ClassFinder(ast.NodeVisitor):
     """
-    Un visitante de AST que recopila información de las clases, 
-    incluyendo sus clases base.
+    Visitante de AST que recopila info de clases:
+    - Clases base
+    - Métodos
+    - Atributos (de __init__ y de clase)
     """
     def __init__(self):
-        # Almacenará: 
-        # { 
-        #   "ClassName": {"bases": ["Base1", "Base2"]},
-        #   "OtherClass": {"bases": []}
-        # }
         self.class_info = {}
 
     def visit_ClassDef(self, node: ast.ClassDef):
         class_name = node.name
+        base_names = [base.id for base in node.bases if isinstance(base, ast.Name)]
         
-        # Extraemos los nombres de las clases base
-        # node.bases es una lista de nodos. Nos interesan los ast.Name
-        # Ej: class MiClase(Base1, Base2): ...
-        base_names = []
-        for base in node.bases:
-            if isinstance(base, ast.Name):
-                base_names.append(base.id)
-            # Ojo: esto no captura herencia de módulos (ej: mod.Base)
-            # pero es un excelente punto de partida.
-        
-        self.class_info[class_name] = {"bases": base_names}
-        
-        # Continuamos visitando por si hay clases anidadas
-        self.generic_visit(node)
+        class_data = {
+            "bases": base_names,
+            "attributes": [], # Para 'self.x' o 'x: int'
+            "methods": []     # Para 'def my_method(...)'
+        }
+        self.class_info[class_name] = class_data
+
+        # Iteramos manualmente el cuerpo de la clase (node.body)
+        for item in node.body:
+            if isinstance(item, ast.FunctionDef):
+                # 1. Es un método
+                class_data["methods"].append(item.name)
+                
+                # 2. Si es __init__, buscar atributos de instancia
+                if item.name == "__init__":
+                    self._find_init_attributes(item, class_data["attributes"])
+            
+            # 3. Atributo de clase con type hint: 'name: str'
+            elif (isinstance(item, ast.AnnAssign) and 
+                  isinstance(item.target, ast.Name)):
+                attr_name = item.target.id
+                if attr_name not in class_data["attributes"]:
+                    class_data["attributes"].append(attr_name)
+                    
+            # 4. Atributo de clase simple: 'name = "value"'
+            elif (isinstance(item, ast.Assign) and 
+                  len(item.targets) == 1 and 
+                  isinstance(item.targets[0], ast.Name)):
+                attr_name = item.targets[0].id
+                if attr_name not in class_data["attributes"]:
+                    class_data["attributes"].append(attr_name)
+
+        # No llamamos a generic_visit, ya que hemos iterado manualmente
+        # el cuerpo de la clase.
+
+    def _find_init_attributes(self, init_node: ast.FunctionDef, attributes_list: list):
+        """Helper para buscar 'self.x' en el cuerpo de __init__."""
+        for stmt in init_node.body:
+            attr_name = None
+            # Buscar 'self.x = ...' (ast.Assign)
+            if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and
+                isinstance(stmt.targets[0], ast.Attribute) and
+                isinstance(stmt.targets[0].value, ast.Name) and
+                stmt.targets[0].value.id == "self"):
+                attr_name = stmt.targets[0].attr
+            
+            # Buscar 'self.x: type = ...' (ast.AnnAssign)
+            elif (isinstance(stmt, ast.AnnAssign) and
+                  isinstance(stmt.target, ast.Attribute) and
+                  isinstance(stmt.target.value, ast.Name) and
+                  stmt.target.value.id == "self"):
+                attr_name = stmt.target.attr
+            
+            if attr_name and attr_name not in attributes_list:
+                attributes_list.append(attr_name)
 
 
 class PythonHandler(LanguageHandler):
@@ -75,14 +114,12 @@ class PythonHandler(LanguageHandler):
 
         for py_file in project_path.rglob("*.py"):
             try:
-                with open(py_file, "r", encoding="utf-8") as f:
-                    content = f.read()
-                    tree = ast.parse(content, filename=str(py_file))
-                    visitor.visit(tree)
+                content = py_file.read_text(encoding="utf-8")
+                tree = ast.parse(content, filename=str(py_file))
+                visitor.visit(tree)
             except Exception as e:
                 print(f"Advertencia: No se pudo parsear {py_file}. {e}")
         
-        # Devolvemos la nueva estructura de datos
         return {
             "class_info": visitor.class_info
         }

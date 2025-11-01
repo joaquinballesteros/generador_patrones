@@ -109,3 +109,73 @@ class ClassInheritsTest(BenchmarkTest):
             else:
                 msg += " (No se encontraron clases base)"
             return TestResult(self.name, False, msg)
+        
+class FieldExistsTest(BenchmarkTest):
+    """
+    Prueba estructural que verifica si una clase tiene un atributo
+    (ya sea de instancia en __init__ o de clase).
+    """
+    
+    def __init__(self, class_name: str, field_name: str):
+        self.class_name = class_name
+        self.field_name = field_name
+        # Ojo: a menudo los atributos de composición son "privados"
+        # Ej: self._strategy. Nuestra prueba debe buscar el nombre exacto.
+        super().__init__(name=f"Revisar Campo: '{class_name}.{field_name}'")
+
+    def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
+        print(f"Ejecutando {self.name}...")
+        try:
+            metadata = handler.analyze_code_structure(project_path)
+        except Exception as e:
+            result = TestResult(self.name, False, f"Fallo el análisis AST: {e}")
+            return result
+
+        class_info = metadata.get("class_info", {})
+
+        if self.class_name not in class_info:
+            result = TestResult(self.name, False, f"Clase '{self.class_name}' NO encontrada.")
+        else:
+            found_fields = class_info[self.class_name].get("attributes", [])
+            if self.field_name in found_fields:
+                result = TestResult(self.name, True, "Campo de composición encontrado.")
+            else:
+                msg = f"Campo '{self.field_name}' NO encontrado en '{self.class_name}'."
+                result = TestResult(self.name, False, msg)
+        
+        result.test_name = self.name
+        return result
+
+class MethodExistsTest(BenchmarkTest):
+    """
+    Prueba estructural que verifica si una clase define un método.
+    """
+    
+    def __init__(self, class_name: str, method_name: str):
+        self.class_name = class_name
+        self.method_name = method_name
+        super().__init__(name=f"Revisar Método: '{class_name}.{method_name}()'")
+
+    def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
+        print(f"Ejecutando {self.name}...")
+        try:
+            metadata = handler.analyze_code_structure(project_path)
+        except Exception as e:
+            result = TestResult(self.name, False, f"Fallo el análisis AST: {e}")
+            return result
+
+        class_info = metadata.get("class_info", {})
+
+        if self.class_name not in class_info:
+            result = TestResult(self.name, False, f"Clase '{self.class_name}' NO encontrada.")
+        else:
+            # Es idéntico a FieldExistsTest, solo cambia la clave
+            found_methods = class_info[self.class_name].get("methods", [])
+            if self.method_name in found_methods:
+                result = TestResult(self.name, True, "Método encontrado.")
+            else:
+                msg = f"Método '{self.method_name}()' NO encontrado en '{self.class_name}'."
+                result = TestResult(self.name, False, msg)
+        
+        result.test_name = self.name
+        return result
