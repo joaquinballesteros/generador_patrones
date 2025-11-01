@@ -11,6 +11,57 @@ from benchmark.core import TestResult
 from benchmark.handlers import LanguageHandler
 
 
+class CyclomaticComplexityVisitor(ast.NodeVisitor):
+    """
+    Cuenta SÓLO los puntos de decisión (ramas).
+    La lógica principal sumará 1 (el camino base) por cada método.
+    """
+    def __init__(self):
+        self.complexity_points = 0 # Empezamos en 0
+
+    def visit_If(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+
+    def visit_For(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+    
+    def visit_While(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+    
+    def visit_ExceptHandler(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+
+    def visit_And(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+
+    def visit_Or(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+    
+    def visit_comprehension(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+    
+    # Python 3.8+
+    def visit_NamedExpr(self, node): # 'if a := b:'
+        self.complexity_points += 1
+        self.generic_visit(node)
+
+    # Versiones Async
+    def visit_AsyncFor(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+    
+    def visit_AsyncWith(self, node):
+        self.complexity_points += 1
+        self.generic_visit(node)
+
+
 class ClassFinder(ast.NodeVisitor):
     """
     Visitante de AST que recopila info de clases:
@@ -110,8 +161,15 @@ class ClassFinder(ast.NodeVisitor):
                     arg.arg for arg in item.args.args 
                     if arg.arg != 'self'
                 ]
+
+                cc_visitor = CyclomaticComplexityVisitor()
+                cc_visitor.visit(item) # Visita el nodo del MÉTODO
+                # La complejidad es 1 (el camino base) + los puntos de decisión
+                complexity = 1 + cc_visitor.complexity_points
+
                 # Guardamos los metadatos del método
-                class_data["methods"][method_name] = {"args": arg_names}
+                class_data["methods"][method_name] = {"args": arg_names,
+                                                      "complexity": complexity}
                 if item.name == "__init__":
                     # Analiza 'self.x' DENTRO de __init__
                     self._find_init_attributes(item, class_data["attributes"])
@@ -314,6 +372,8 @@ class PythonHandler(LanguageHandler):
         file_count = 0
 
         for py_file in project_path.rglob("*.py"):
+            if "venv" in py_file.parts or ".venv" in py_file.parts: continue
+            if "env" in py_file.parts or ".env" in py_file.parts: continue
 
             file_count += 1
             try:
@@ -336,27 +396,42 @@ class PythonHandler(LanguageHandler):
         total_classes = len(visitor.class_info)
         total_methods = 0
         total_interfaces = 0
+        total_complexity = 0
         
         for data in visitor.class_info.values():
             total_methods += len(data.get("methods", {}))
             if data.get("is_interface_heuristic", False):
                 total_interfaces += 1
         
+            methods_data = data.get("methods", {})
+            total_methods += len(methods_data)
+            
+            # Sumar la complejidad de cada método
+            for method_data in methods_data.values():
+                branch_points = method_data.get("complexity", 0)
+                total_complexity += (1 + branch_points)
+                
         # 2. Número de clases "concretas" (no interfaces)
         concrete_classes = total_classes - total_interfaces
+
+        avg_complexity = (total_complexity / total_methods) if total_methods > 0 else 0
+        avg_methods_per_class = (total_methods / concrete_classes) if concrete_classes > 0 else 0
 
         # Devolvemos el diccionario de métricas completo
         return {
             "class_info": visitor.class_info,
             "metrics": {
-                "file_count": file_count, # Num. ficheros del lenguaje (Python)
+                "file_count": file_count,
                 "total_loc": total_loc,
                 "comment_loc": total_comment_lines,
                 "code_loc": total_loc - total_comment_lines,
                 "total_classes": total_classes,
-                "interface_count": total_interfaces, # Num. de interfaces
-                "concrete_class_count": concrete_classes, # Num. de clases
-                "method_count": total_methods # Num. de métodos
+                "interface_count": total_interfaces,
+                "concrete_class_count": concrete_classes,
+                "total_methods": total_methods, # Sigue siendo útil para los promedios
+                "total_complexity": total_complexity,
+                "average_complexity": avg_complexity,
+                "average_methods_per_class": avg_methods_per_class
             }
         }
 

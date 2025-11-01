@@ -12,33 +12,31 @@ class CodeMetricsTest(BenchmarkTest):
     """
     
     def __init__(self):
-        super().__init__(name="Metrics: Source Code Summary")
+        super().__init__(name="Metrics: Complexity and Size")
 
     def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
+        print(f"Ejecutando {self.name}...")
         try:
             metadata = handler.analyze_code_structure(project_path)
             
             metrics = metadata.get("metrics")
             if not metrics:
                 result = TestResult(self.name, False, "No se pudieron obtener métricas del handler.")
-                result.test_name = self.name
                 return result
 
-            # --- ¡Mensaje de resultado mucho más completo! ---
+            # --- ¡Mensaje de resultado enfocado en métricas clave! ---
             msg_parts = [
-                f"Ficheros: {metrics.get('file_count', 0)}",
-                f"LOC Total: {metrics.get('total_loc', 0)} (Código: {metrics.get('code_loc', 0)}, Comentarios: {metrics.get('comment_loc', 0)})",
-                f"Clases: {metrics.get('total_classes', 0)} (Concretas: {metrics.get('concrete_class_count', 0)}, Interfaces: {metrics.get('interface_count', 0)})",
-                f"Métodos: {metrics.get('method_count', 0)}"
+                f"LOC (Código): {metrics.get('code_loc', 0)}",
+                f"Clases: {metrics.get('total_classes', 0)}",
+                f"Complejidad Promedio/Método: {metrics.get('average_complexity', 0):.2f}"
             ]
             msg = " | ".join(msg_parts)
             
-            # El test "pasa" y reporta todos los valores en 'details'
+            # El test "pasa" y reporta TODOS los valores en 'details'
+            # para que los informes (JSON/CSV) los tengan.
             result = TestResult(self.name, True, msg, details=metrics)
-            result.test_name = self.name
             return result
         
         except Exception as e:
             result = TestResult(self.name, False, f"Error al calcular métricas: {e}")
-            result.test_name = self.name
             return result

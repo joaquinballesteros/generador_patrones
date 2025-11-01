@@ -1,0 +1,39 @@
+// Core
+[TestResult|+test_name: str;+success: bool;+message: str;+details: dict]
+[TestResult]-[note: A simple Data Transfer Object (DTO) for passing results.]
+
+// Tests
+[≪abstract≫;BenchmarkTest|+name: str|+execute(project_path:Path, handler:LanguageHandler):TestResult]
+[BenchmarkTest]-.->[TestResult]
+[BenchmarkTest]-.->[LanguageHandler]
+
+// Structural tests
+[BenchmarkTest]^[CompilationTest {bg:goldenrod}]
+[BenchmarkTest]^[ClassExistTest {bg:goldenrod}]
+[BenchmarkTest]^[ClassInheritsTest {bg:goldenrod}]
+[BenchmarkTest]^[MethodExistsTest {bg:goldenrod}]
+[BenchmarkTest]^[InterfaceContractTest {bg:goldenrod}]
+[BenchmarkTest]^[FieldExistsTest {bg:goldenrod}]
+[BenchmarkTest]^[FieldTypeTest {bg:goldenrod}]
+
+// Behavioral tests
+[BenchmarkTest]^[UnitTestsPassTest {bg:darkslateblue}]
+[BenchmarkTest]^[ConformanceTest {bg:darkslateblue}]
+
+// Handlers
+[≪interface≫;LanguageHandler|+setup_environment(project_path:Path):TestResult;+run_compilation(project_path:Path):TestResult;+run_behavioral_tests(project_path:Path):TestResult;+analyze_code_structure(project_path:Path):TestResult]
+[LanguageHandler]-.->[TestResult]
+
+// Language handlers
+[LanguageHandler]^[PythonHandler {bg:cadetblue}]
+[LanguageHandler]^[JavaHandler {bg:cadetblue}]
+[LanguageHandler]^[CppHandler {bg:cadetblue}]
+[HandlerFactory|+get_handler(project_path: Path): LanguageHandler]
+[HandlerFactory]-.->[LanguageHandler]
+
+// Benchmark runner
+[BenchmarkRunner|+run_suite(project_zip_path: Path, test_suite: list): list]
+[BenchmarkRunner]-.->[BenchmarkTest]
+[BenchmarkRunner]++->[HandlerFactory]
+[BenchmarkRunner]++-results*>[TestResult]
+
