@@ -2,7 +2,9 @@ import subprocess
 import sys
 import ast
 from pathlib import Path
-from .base_handler import LanguageHandler, TestResult
+
+from benchmark.core import TestResult
+from benchmark.handlers import LanguageHandler
 
 
 class ClassFinder(ast.NodeVisitor):

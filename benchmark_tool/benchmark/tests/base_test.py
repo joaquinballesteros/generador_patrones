@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from benchmark.handlers.base_handler import LanguageHandler, TestResult
+
+from benchmark.core import TestResult
+from benchmark.handlers import LanguageHandler
 
 
 class BenchmarkTest(ABC):

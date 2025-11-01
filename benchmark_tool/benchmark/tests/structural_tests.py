@@ -1,6 +1,8 @@
 from pathlib import Path
-from .base_test import BenchmarkTest
-from benchmark.handlers.base_handler import LanguageHandler, TestResult
+
+from benchmark.core import TestResult
+from benchmark.tests import BenchmarkTest
+from benchmark.handlers import LanguageHandler
 
 
 class CompilationTest(BenchmarkTest):

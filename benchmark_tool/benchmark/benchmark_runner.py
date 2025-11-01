@@ -2,9 +2,9 @@ from pathlib import Path
 import zipfile
 import shutil
 
+from benchmark.core import TestResult
+from benchmark.tests import BenchmarkTest
 from .handlers.handler_factory import HandlerFactory
-from .tests.base_test import BenchmarkTest
-from .handlers.base_handler import TestResult
 
 
 class BenchmarkRunner:
