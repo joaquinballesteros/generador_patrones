@@ -12,7 +12,7 @@ class ConformanceTest(BenchmarkTest):
         self.template_name = template_name
         self.class_roles = class_roles    # ej: {"context": "ShoppingCart", ...}
         self.method_roles = method_roles  # ej: {"context_exec": "checkout", ...}
-        super().__init__(name="Conformance Test (Dynamic)")
+        super().__init__(name="Conformance Tests (Dynamic)")
 
     def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
         # 1. Obtenemos TODOS los metadatos del AST

@@ -23,14 +23,14 @@ if __name__ == "__main__":
     final_results = runner.run_suite(project_file, suite_de_pruebas)
 
     print("\n=== Resultados Finales ===")
-    for res in final_results:
-        print(res)
-        if not res.success and res.details:
-            print("    --- DETALLES DEL FALLO ---")
-            stdout = res.details.get('stdout')
-            stderr = res.details.get('stderr')
-            if stdout:
-                print(f"    [STDOUT]:\n{stdout}\n")
-            if stderr:
-                print(f"    [STDERR]:\n{stderr}\n")
-            print("    --- FIN DE DETALLES ---")
+    for i, res in enumerate(final_results, 0):
+        print(f"Test {i}: {res}")
+        # if not res.success and res.details:
+        #     print("    --- DETALLES DEL FALLO ---")
+        #     stdout = res.details.get('stdout')
+        #     stderr = res.details.get('stderr')
+        #     if stdout:
+        #         print(f"    [STDOUT]:\n{stdout}\n")
+        #     if stderr:
+        #         print(f"    [STDERR]:\n{stderr}\n")
+        #     print("    --- FIN DE DETALLES ---")

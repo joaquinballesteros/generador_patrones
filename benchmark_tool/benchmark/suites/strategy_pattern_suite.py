@@ -4,7 +4,8 @@ from benchmark.tests.structural_tests import (
     ClassInheritsTest,
     FieldExistsTest, 
     MethodExistsTest, 
-    FieldTypeTest
+    FieldTypeTest,
+    InterfaceContractTest
 )
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest
 
@@ -26,9 +27,9 @@ def get_suite():
         CompilationTest(),
         
         # --- Pruebas 2: Existencia de Clases Clave ---
-        ClassExistsTest(CONTEXT_CLASS),            # El Contexto
+        ClassExistsTest(CONTEXT_CLASS),          # El Contexto
         ClassExistsTest(INTERFACE_CLASS),        # La Interfaz/Estrategia Base
-        ClassExistsTest(CONCRETE_CLASS_1),         # Estrategia Concreta 1
+        ClassExistsTest(CONCRETE_CLASS_1),       # Estrategia Concreta 1
         ClassExistsTest(CONCRETE_CLASS_2),       # Estrategia Concreta 2
         ClassExistsTest("Strategy", required=False),  # Anti-pattern: No debe existir una clase "Strategy"
         
@@ -74,6 +75,12 @@ def get_suite():
         MethodExistsTest(
             class_name=INTERFACE_CLASS, 
             method_name=INTERFACE_METHOD
+        ),
+
+        # Prueba de contrato de interfaz: las clases concretas deben respetar la firma
+        InterfaceContractTest(
+            interface_class=INTERFACE_CLASS,
+            interface_method=INTERFACE_METHOD
         ),
 
         # --- Prueba 6: Comportamiento (Tests Unitarios) ---

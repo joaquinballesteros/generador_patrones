@@ -4,6 +4,7 @@ from .compilation_test import CompilationTest
 from .field_exists_test import FieldExistsTest
 from .field_type_test import FieldTypeTest
 from .method_exists_test import MethodExistsTest
+from .interface_contract_test import InterfaceContractTest
 
 
 
@@ -12,5 +13,6 @@ __all__ = ['ClassExistsTest',
            'CompilationTest',
            'FieldExistsTest',
            'FieldTypeTest',
-           'MethodExistsTest'
+           'MethodExistsTest',
+           'InterfaceContractTest',
            ]

@@ -302,7 +302,7 @@ class PythonHandler(LanguageHandler):
 
     def analyze_code_structure(self, project_path: Path) -> dict:
         """Analyzes all .py files using AST to extract the structure (class names, etc.)."""
-        print(f"  ⚙️ Analyzing AST structure of {project_path}...")
+        #print(f"  ⚙️ Analyzing AST structure of {project_path}...")
 
         visitor = ClassFinder()
 
