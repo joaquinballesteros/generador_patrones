@@ -1,3 +1,4 @@
+from benchmark.tests import BenchmarkTest
 from .strategy_pattern_suite import get_suite as strategy_suite
 from .singleton_pattern_suite import get_suite as singleton_suite
 
@@ -9,9 +10,8 @@ _SUITE_REGISTRY = {
 }
 
 
-def get_suite_by_name(pattern_name: str) -> list:
-    """Checks the suite registry and returns the test suite for the requested pattern.
-    """
+def get_suite_by_name(pattern_name: str) -> list[BenchmarkTest]:
+    """Checks the suite registry and returns the test suite for the requested pattern."""
     suite_func = _SUITE_REGISTRY.get(pattern_name.lower())
     
     if suite_func is None:

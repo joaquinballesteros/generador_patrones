@@ -1,4 +1,4 @@
-from typing import List
+from typing import Any
 from pathlib import Path
 
 from benchmark.core.results import TestResult
@@ -8,11 +8,11 @@ from .base_formatter import ReportFormatter
 class ReportGenerator:
     """Prepares report data and uses a 'Formatter' strategy to generate the output file."""
 
-    def __init__(self, project_name: str, results: List[TestResult]):
+    def __init__(self, project_name: str, results: list[TestResult]) -> None:
         self.project_name = project_name
         self.results = results
 
-    def _build_report_data(self) -> dict:
+    def _build_report_data(self) -> dict[str, Any]:
         """Create the universal data dictionary that any formatter can use."""
         total_tests = len(self.results)
         tests_passed = sum(1 for res in self.results if res.success)
@@ -33,7 +33,7 @@ class ReportGenerator:
             "results": results_data
         }
 
-    def generate(self, formatter: ReportFormatter, output_path: Path):
+    def generate(self, formatter: ReportFormatter, output_path: Path) -> None:
         """Generates the report using the provided formatting strategy."""
         print(f"  ⚙️  Generating report ({output_path.suffix})...")
         report_data = self._build_report_data()

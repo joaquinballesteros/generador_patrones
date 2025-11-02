@@ -5,12 +5,12 @@ from benchmark.tests.structural_tests import (
     FieldExistsTest, # ¡Usaremos este!
     CodeMetricsTest
 )
+from benchmark.tests import BenchmarkTest
 from benchmark.tests.behavioral_tests import ConformanceTest 
 
-def get_suite():
-    """
-    Construye y devuelve la lista de pruebas para validar el Patrón Singleton.
-    """
+
+def get_suite() -> list[BenchmarkTest]:
+    """Builds and returns the list of tests to validate the Singleton Pattern."""
     
     # --- Definición de Nombres (La "Fuente de la Verdad") ---
     # Asumimos que la clase se llama así (o la que tú quieras probar)

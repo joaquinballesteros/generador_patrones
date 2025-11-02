@@ -8,6 +8,7 @@ from .handlers.handler_factory import HandlerFactory
 
 
 class BenchmarkRunner:
+    """Runs a suite of benchmark tests on a given project."""
     
     def __init__(self):
         self.handler_factory = HandlerFactory()

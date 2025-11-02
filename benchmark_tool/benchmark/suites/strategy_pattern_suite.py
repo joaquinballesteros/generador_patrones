@@ -8,11 +8,13 @@ from benchmark.tests.structural_tests import (
     InterfaceContractTest,
     CodeMetricsTest
 )
+from benchmark.tests import BenchmarkTest
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest
 
 
-def get_suite():
+def get_suite() -> list[BenchmarkTest]:
     """Create and return the full set of tests to validate the Strategy Pattern."""
+
     CONTEXT_CLASS = "ExpressionTree"
     INTERFACE_CLASS = "EvaluationStrategy"
     CONCRETE_CLASS_1 = "InOrderEvaluation"
