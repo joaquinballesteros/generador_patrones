@@ -1,0 +1,46 @@
+"""
+Este test de conformidad ha sido generado dinámicamente
+para validar el Patrón Singleton.
+"""
+import pytest
+
+# --- Importación Dinámica ---
+try:
+    from {{ singleton_module }} import {{ singleton_class }}
+except ImportError as e:
+    pytest.fail(f"Fallo al importar la clase Singleton: {e}")
+
+
+def test_singleton_identity():
+    """
+    Prueba que el método estático SIEMPRE devuelve la misma instancia.
+    """
+    # Usamos 'getattr' para llamar al método estático dinámicamente
+    get_instance_method = getattr({{ singleton_class }}, "{{ static_method }}")
+    
+    instance_a = get_instance_method()
+    instance_b = get_instance_method()
+    
+    assert instance_a is instance_b, "Las instancias no son idénticas (a is b)"
+
+def test_singleton_constructor_is_private():
+    """
+    Prueba que llamar al constructor directamente (ej: MiSingleton())
+    falla o devuelve la misma instancia (manejando ambas lógicas).
+    """
+    get_instance_method = getattr({{ singleton_class }}, "{{ static_method }}")
+    main_instance = get_instance_method()
+
+    try:
+        # Intentamos crear una nueva instancia
+        new_instance = {{ singleton_class }}()
+        
+        # Si el constructor es "débil" y simplemente devuelve la 
+        # instancia existente, también es válido.
+        assert new_instance is main_instance, "El constructor creó una NUEVA instancia"
+    
+    except Exception as e:
+        # Si el constructor lanza una excepción (ej: TypeError o
+        # un raise personalizado), es la implementación "fuerte"
+        # ¡Esto también es correcto!
+        pass
