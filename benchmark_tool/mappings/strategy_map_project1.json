@@ -1,0 +1,21 @@
+{
+  "pattern": "strategy",
+  "roles": {
+    "classes": {
+      "context": "ExpressionTree",
+      "interface": "EvaluationStrategy",
+      "concrete_strategies": [
+        "InOrderEvaluation",
+        "PostOrderEvaluation"
+      ]
+    },
+    "methods": {
+      "context_setter": "setStrategy",
+      "context_exec": "evaluate",
+      "interface_exec": "evaluate"
+    },
+    "fields": {
+      "context_field": "_strategy"
+    }
+  }
+}

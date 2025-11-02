@@ -1,0 +1,14 @@
+{
+  "pattern": "singleton",
+  "roles": {
+    "classes": {
+      "singleton": "NombreDeTuClaseSingleton"
+    },
+    "methods": {
+      "static_method": "get_instance" 
+    },
+    "fields": {
+      "instance_field": "_instance"
+    }
+  }
+}

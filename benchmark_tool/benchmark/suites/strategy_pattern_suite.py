@@ -10,101 +10,66 @@ from benchmark.tests.structural_tests import (
 )
 from benchmark.tests import BenchmarkTest
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest
+from benchmark.suites import BaseSuiteBuilder
 
 
-def get_suite() -> list[BenchmarkTest]:
-    """Create and return the full set of tests to validate the Strategy Pattern."""
-
-    CONTEXT_CLASS = "ExpressionTree"
-    INTERFACE_CLASS = "EvaluationStrategy"
-    CONCRETE_CLASS_1 = "InOrderEvaluation"
-    CONCRETE_CLASS_2 = "PostOrderEvaluation"
+class StrategySuiteBuilder(BaseSuiteBuilder):
+    """Create the full set of tests to validate the Strategy Pattern."""
     
-    FIELD_NAME = "_strategy"
-    SETTER_METHOD = "setStrategy"
-    EXEC_METHOD = "evaluate" # El método del contexto
-    INTERFACE_METHOD = "evaluate" # El método de la interfaz
+    def build_suite(self) -> list[BenchmarkTest]:
+        """Build the benchmark test suite dynamically."""
+        try:
+            # Extract Roles from mapping data
+            classes = self.mapping_data["classes"]
+            methods = self.mapping_data["methods"]
+            fields = self.mapping_data["fields"]
+            
+            CONTEXT_CLASS = classes["context"]
+            INTERFACE_CLASS = classes["interface"]
+            CONCRETE_STRATEGIES = classes["concrete_strategies"]
+            INTERFACE_METHOD = methods["interface_exec"]
+            
+        except KeyError as e:
+            raise KeyError(f"The mapping file is missing a required key: {e}")
 
-    return [
-        # --- Prueba 1: Compilación ---
-        CodeMetricsTest(),
-        CompilationTest(),
-        
-        # --- Pruebas 2: Existencia de Clases Clave ---
-        ClassExistsTest(CONTEXT_CLASS),          # El Contexto
-        ClassExistsTest(INTERFACE_CLASS),        # La Interfaz/Estrategia Base
-        ClassExistsTest(CONCRETE_CLASS_1),       # Estrategia Concreta 1
-        ClassExistsTest(CONCRETE_CLASS_2),       # Estrategia Concreta 2
-        ClassExistsTest("Strategy", required=False),  # Anti-pattern: No debe existir una clase "Strategy"
-        
-        # --- Pruebas 3: Herencia (Relación "Es Un") ---
-        ClassInheritsTest(
-            child_class=CONCRETE_CLASS_1, 
-            parent_class=INTERFACE_CLASS
-        ),
-        ClassInheritsTest(
-            child_class=CONCRETE_CLASS_2, 
-            parent_class=INTERFACE_CLASS
-        ),
+        # Build the Test List
+        self.suite = [
+            CodeMetricsTest(),
+            CompilationTest(),
+            ClassExistsTest(CONTEXT_CLASS),  # The context
+            ClassExistsTest(INTERFACE_CLASS),  # The interface/strategy base
+            FieldExistsTest(CONTEXT_CLASS, fields["context_field"]),
+            FieldTypeTest(class_name=CONTEXT_CLASS, field_name=fields["context_field"], expected_type=INTERFACE_CLASS),
+            MethodExistsTest(class_name=CONTEXT_CLASS, method_name=methods['context_setter']),
+            MethodExistsTest(class_name=CONTEXT_CLASS, method_name=methods['context_exec']),
+            MethodExistsTest(class_name=INTERFACE_CLASS, method_name=methods['interface_exec']),
+            InterfaceContractTest(INTERFACE_CLASS, INTERFACE_METHOD),
+        ]
 
-        # --- Pruebas 4: Composición (Relación "Tiene Un") ---
-        # El Contexto debe tener un campo para la estrategia
-        FieldExistsTest(
-            class_name=CONTEXT_CLASS, 
-            field_name=FIELD_NAME
-        ),
-        # Ese campo debe ser del tipo correcto (o subtipo)
-        FieldTypeTest(
-            class_name=CONTEXT_CLASS, 
-            field_name=FIELD_NAME,
-            expected_type=INTERFACE_CLASS
-        ),
+        # Dynamic generation
+        for concrete_class in CONCRETE_STRATEGIES:
+            self.suite.append(ClassExistsTest(concrete_class))
+            self.suite.append(ClassInheritsTest(concrete_class, INTERFACE_CLASS))
 
-        # --- Pruebas 5: Interfaz (Métodos Requeridos) ---
-        # El Contexto debe tener un método para cambiar la estrategia
-        MethodExistsTest(
-            class_name=CONTEXT_CLASS, 
-            method_name=SETTER_METHOD
-        ),
-        MethodExistsTest(
-            class_name=CONTEXT_CLASS, 
-            method_name="set_strategy"
-        ),
-        # Método que delega la ejecución a la estrategia
-        MethodExistsTest(
-            class_name=CONTEXT_CLASS, 
-            method_name=EXEC_METHOD
-        ),
-        # La Interfaz de Estrategia debe definir el método de ejecución
-        MethodExistsTest(
-            class_name=INTERFACE_CLASS, 
-            method_name=INTERFACE_METHOD
-        ),
+        # Anti-pattern: Should not exist a class "Strategy"
+        if INTERFACE_CLASS != "Strategy":
+            self.suite.append(ClassExistsTest("Strategy", required=False))  
 
-        # Prueba de contrato de interfaz: las clases concretas deben respetar la firma
-        InterfaceContractTest(
-            interface_class=INTERFACE_CLASS,
-            interface_method=INTERFACE_METHOD
-        ),
-
-        # --- Prueba 6: Comportamiento (Tests Unitarios) ---
-        # Finalmente, ejecutar los tests del propio proyecto
-        UnitTestsPassTest(),
-
-        # --- ¡TEST DE CONFORMIDAD ACTUALIZADO! ---
-        # Pasamos los "roles" y los "nombres" que esperamos.
-        ConformanceTest(
-            template_name="strategy_conformance.py.jinja",
-            class_roles={
+        # Configure conformance tests
+        if len(CONCRETE_STRATEGIES) >= 2:
+            class_roles = {
                 "context": CONTEXT_CLASS,
                 "interface": INTERFACE_CLASS,
-                "concrete_1": CONCRETE_CLASS_1,
-                "concrete_2": CONCRETE_CLASS_2,
-            },
-            method_roles={
-                "context_setter": SETTER_METHOD,
-                "context_exec": EXEC_METHOD,
-                "interface_exec": INTERFACE_METHOD
+                "concrete_1": CONCRETE_STRATEGIES[0],
+                "concrete_2": CONCRETE_STRATEGIES[1],
             }
-        )
-    ]
+            self.suite.append(
+                ConformanceTest("strategy_conformance.py.jinja", class_roles, methods)
+            )
+        else:
+            print("Warning: ConformanceTest was omitted. At least 2 concrete strategies are required.")
+
+        # Add unit tests
+        self.suite.append(UnitTestsPassTest())
+        
+        return self.suite
