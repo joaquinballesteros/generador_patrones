@@ -37,10 +37,11 @@ if __name__ == "__main__":
     print(f"ℹ️  Starting benchmark for '{project_file.name}' (Pattern: {args.pattern})...")
     runner = BenchmarkRunner()
     final_results = runner.run_suite(project_file, tests_suite)
+    print(f"➡️  Benchmark completed.")
 
-    print("\n=== Final Results ===")
+    print("\n📈 Final Results:")
     for i, res in enumerate(final_results, 0):
-        print(f"Test {i}: {res}")
+        print(f"🧪 Test {i}: {res}")
         # if not res.success and res.details:
         #     print("    --- DETALLES DEL FALLO ---")
         #     stdout = res.details.get('stdout')
@@ -51,7 +52,7 @@ if __name__ == "__main__":
         #         print(f"    [STDERR]:\n{stderr}\n")
         #     print("    --- FIN DE DETALLES ---")
     # --- ¡Generación de Informes! ---
-    print("\nGenerating reports...")
+    print("\n📋 Generating reports...")
     report_dir = Path("reports")
     report_dir.mkdir(exist_ok=True)
 

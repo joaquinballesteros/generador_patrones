@@ -17,54 +17,52 @@ class BenchmarkRunner:
                   project_zip_path: Path, 
                   test_suite: list[BenchmarkTest]):
         
+        # Decompress the project ZIP
         project_path = Path('tmp', project_zip_path.stem)
-        print(f"--- Starting Benchmark for {project_zip_path.name} ---")
-        print(f"⚙️ Extracting {project_zip_path} ...")
+        print(f"⚙️  Extracting {project_zip_path}...")
         success = unzip_file(project_zip_path, project_path)
         if not success:
             self.results.append(TestResult("Decompression", False, "Failed to unzip project"))
             return self.results
         
         try:
-            # 2. Obtener la Estrategia de Lenguaje (Patrón Fábrica)
+            # Obtain the programming language of the project   
+            print(f"⚙️  Detecting language in {project_path}...")
             handler = self.handler_factory.get_handler(project_path)
 
-            # 3. Preparar el entorno (usando la estrategia)
-            print(f"⚙️ Setting up environment (if needed) for {project_path}...")
+            # Prepare the environment (if needed)
+            print(f"⚙️  Setting up environment (if needed) for {project_path}...")
             setup_result = handler.setup_environment(project_path)
             self.results.append(setup_result)
             if not setup_result.success:
-                print("❌ Error in setup, aborting tests.")
+                print("  ❌ Error in setup, aborting tests.")
                 return
 
-            # 4. Ejecutar cada Estrategia de Prueba (Patrón Estrategia)
+            # Execute each the tests in the suite
             print(f"🚀 Running test suite...")
             for i, test in enumerate(test_suite, 1):
-                # Aquí, el Runner (Contexto) pasa el Handler (Estrategia)
-                # a la Prueba (¡otra Estrategia!).
-                print(f"Test {i}: ⚙️ Executing {test.name}...")
+                # Here, the Runner (Context) passes the Handler (Strategy) to the Test (another Strategy!).
+                print(f"  🧪 Test {i}: ⚙️  Executing {test.name}...")
                 result = test.execute(project_path, handler)
                 self.results.append(result)
         
         except Exception as e:
             self.results.append(TestResult("Generic error", False, str(e)))
 
-        print(f'➡️ Test suite completed.')
-        print(f"⚙️ Cleaning up temporary files in {project_path}...")
+        print(f'➡️  Test suite completed.')
+        print(f"⚙️  Cleaning up temporary files in {project_path}...")
         remove_directory_recursively(project_path)
-        print("--- Benchmark Finalizado ---")
         return self.results
     
 
 def unzip_file(zip_file_path: str, 
                destination_directory: str = None, 
                password: str = None) -> bool:
-    """
-    Unzips a ZIP archive to a specified directory.
+    """Unzips a ZIP archive to a specified directory.
 
-    :param zip_file_path: Path to the ZIP file (string or Path object).
+    :param zip_file_path: Path to the ZIP file (string or Path).
     :param destination_directory: Directory where content will be extracted 
-                                  (string or Path object). Defaults to the current working directory.
+                                  (string or Path). Defaults to the current working directory.
     :param password: Password for encrypted files (string or bytes).
     :return: True if the decompression was successful, False otherwise.
     """
@@ -112,8 +110,8 @@ def unzip_file(zip_file_path: str,
 
 
 def remove_directory_recursively(path_to_remove: str | Path):
-    """
-    Removes a directory and all its contents recursively.
+    """Removes a directory and all its contents recursively.
+    
     If the path is a file, use Path.unlink() instead.
     
     :param path_to_remove: The path (directory) to remove.

@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from benchmark.handlers import (
     LanguageHandler, 
     PythonHandler, 
@@ -10,13 +11,8 @@ from benchmark.handlers import (
 class HandlerFactory:
     
     def get_handler(self, project_path: Path) -> LanguageHandler:
-        """
-        Inspecciona el proyecto descomprimido y devuelve el 
-        handler apropiado.
-        """
-        print(f"⚙️ Detecting language in {project_path}...")
-        
-        # Lógica de detección simple
+        """Inspect the unzipped project and return the appropriate handler."""
+    
         if is_python_project(project_path):
             print("  ✅ Language detected: Python")
             return PythonHandler()
@@ -25,7 +21,6 @@ class HandlerFactory:
             print("  ✅ Language detected: Java (Maven)")
             return JavaMavenHandler()
         
-        # 3. Fallback: Java Genérico (si vemos ficheros .java)
         if any(project_path.rglob("*.java")):
             print("  ✅ Language detected: Java (Generic - No Build System)")
             return JavaGenericHandler()
@@ -38,15 +33,13 @@ class HandlerFactory:
     
 
 def is_python_project(project_path: str | Path) -> bool:
-    """
-    Detects if a given directory is likely a Python code project 
-    by checking for common files, configuration, and directories.
+    """Detects if a given directory is likely a Python code project by checking for common files, 
+    configuration, and directories.
 
     :param project_path: Path to the project directory (string or Path object).
     :return: True if it is likely a Python project, False otherwise.
     """
-    # Ensure the path is a Path object
-    project_path = Path(project_path)
+    project_path = Path(project_path)  # Ensure the path is a Path object
     
     # Criteria 1: Key Dependency and Configuration Files
     # These files indicate project structure, dependencies, or packaging.

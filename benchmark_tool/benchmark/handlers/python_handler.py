@@ -261,7 +261,7 @@ class PythonHandler(LanguageHandler):
     def run_compilation(self, project_path: Path) -> TestResult:
         """For Python, 'compilation' means checking syntax. We use compileall."""
         name = "Compilation"
-        print(f"  ⚙️ Compiling (syntax check) {project_path}...")
+        print(f"    ⚙️ Compiling (syntax check) {project_path}...")
         try:
             # Run the 'compileall' module as a subprocess
             result = subprocess.run(
@@ -278,7 +278,7 @@ class PythonHandler(LanguageHandler):
     def run_behavioral_tests(self, project_path: Path) -> TestResult:
         """Execute the unit test suite of the project using pytest."""
         name = "Unit Test Suite"
-        print(f"  ⚙️ Executing 'pytest' in {project_path}...")
+        print(f"    ⚙️ Executing 'pytest' in {project_path}...")
         try:
             # Usamos el ejecutable de Python actual para lanzar pytest
             # Esto asume que 'pytest' está disponible en el entorno.
@@ -308,7 +308,7 @@ class PythonHandler(LanguageHandler):
                               context_data: Optional[dict[str, Any]] = None) -> TestResult:
         """Render a Jinja template, copy it to the project, and run it."""
         name = "Conformance Tests"
-        print(f"  ⚙️ Rendering and executing conformance test ('{template_name}')...")
+        print(f"    ⚙️ Rendering and executing conformance test ('{template_name}')...")
         
         target_filename = f"benchmark_conformance_test.py"
         target_path = project_path / target_filename
@@ -363,7 +363,7 @@ class PythonHandler(LanguageHandler):
 
     def analyze_code_structure(self, project_path: Path) -> dict:
         """Analyzes all .py files using AST to extract the structure (class names, etc.)."""
-        #print(f"  ⚙️ Analyzing AST structure of {project_path}...")
+        # print(f"    ⚙️ Analyzing code structure in ('{project_path}')...")
 
         visitor = ClassFinder()
 
@@ -445,19 +445,18 @@ def configure_python_environment(project_directory: str | Path, env_name: str = 
     :param env_name: Name of the virtual environment directory (defaults to 'env').
     :return: True if the process completed successfully (or was skipped), False if an error occurred.
     """
-    
     project_path = Path(project_directory)
     requirements_path = project_path / "requirements.txt"
     env_path = project_path / env_name
 
-    # 1. PRIMARY CHECK: Check if requirements.txt exists
+    # PRIMARY CHECK: Check if requirements.txt exists
     if not requirements_path.is_file():
-        print("  ➡️ requirements.txt not found. Skipping virtual environment setup and installation.")
+        print("  ➡️  requirements.txt not found. Skipping virtual environment setup and installation.")
         return True # The desired outcome (skip) was achieved successfully
 
     print(f"  📦 'requirements.txt' found. Proceeding with virtual environment setup.")
 
-    # 2. Create the virtual environment if it doesn't exist
+    # Create the virtual environment if it doesn't exist
     if not env_path.exists():
         print(f"  ⚙️ Creating virtual environment at: {env_path}")
         try:
@@ -470,13 +469,13 @@ def configure_python_environment(project_directory: str | Path, env_name: str = 
     else:
         print(f"  ✅ Virtual environment already exists at: {env_path}")
         
-    # 3. Determine the path to the pip executable inside the VENV
+    # Determine the path to the pip executable inside the VENV
     if sys.platform == "win32":
         pip_executable = env_path / "Scripts" / "pip.exe"
     else:
         pip_executable = env_path / "bin" / "pip"
 
-    # 4. Install dependencies
+    # Install dependencies
     print("  🚀 Installing dependencies...")
     try:
         # Execute 'pip install' using the VENV's executable path
@@ -496,19 +495,16 @@ def configure_python_environment(project_directory: str | Path, env_name: str = 
 
 
 def _file_path_to_module_path(project_root: Path, file_path: Path) -> str:
-    """
-    Convierte una ruta de fichero (ej: /proj/src/utils.py)
-    en una ruta de módulo (ej: src.utils).
-    """
-    # 1. Obtiene la ruta relativa: src/utils.py
+    """Converts a file path (e.g., /proj/src/utils.py) to a module path (e.g., src.utils)."""
+    # Get relative path: src/utils.py
     relative_path = file_path.relative_to(project_root)
-    
-    # 2. Quita la extensión .py: src/utils
+
+    # Remove .py extension: src/utils
     module_path = relative_path.with_suffix("")
-    
-    # 3. Si es __init__.py, apunta al directorio padre
+
+    # If it is __init__.py, point to the parent directory
     if module_path.name == "__init__":
         module_path = module_path.parent
-        
-    # 4. Convierte separadores de OS a puntos: src.utils
+
+    # Replace separators with dots: src.utils
     return str(module_path).replace(os.path.sep, '.')
