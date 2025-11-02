@@ -16,24 +16,63 @@
 [BenchmarkTest]^[FieldExistsTest {bg:goldenrod}]
 [BenchmarkTest]^[FieldTypeTest {bg:goldenrod}]
 
+[CompilationTest {bg:goldenrod}]-[note: Structural tests.]
+[ClassExistTest {bg:goldenrod}]-[note: Structural tests.]
+[ClassInheritsTest {bg:goldenrod}]-[note: Structural tests.]
+[MethodExistsTest {bg:goldenrod}]-[note: Structural tests.]
+[InterfaceContractTest {bg:goldenrod}]-[note: Structural tests.]
+[FieldExistsTest {bg:goldenrod}]-[note: Structural tests.]
+[FieldTypeTest {bg:goldenrod}]-[note: Structural tests.]
+
 // Behavioral tests
 [BenchmarkTest]^[UnitTestsPassTest {bg:darkslateblue}]
 [BenchmarkTest]^[ConformanceTest {bg:darkslateblue}]
+[UnitTestsPassTest {bg:darkslateblue}]-[note: Behavioral tests.]
+[ConformanceTest {bg:darkslateblue}]-[note: Behavioral tests.]
 
 // Handlers
-[≪interface≫;LanguageHandler|+setup_environment(project_path:Path):TestResult;+run_compilation(project_path:Path):TestResult;+run_behavioral_tests(project_path:Path):TestResult;+analyze_code_structure(project_path:Path):TestResult]
+[≪interface≫;LanguageHandler|+setup_environment(project_path: Path): TestResult;+run_compilation(project_path: Path): TestResult;+run_behavioral_tests(project_path: Path): TestResult;
++run_conformance_tests(project_path: Path, template_name: str): TestResult;
++analyze_code_structure(project_path: Path): TestResult]
+[LanguageHandler]-[note: Define the 'Strategy' for handling a specific programming language.]
 [LanguageHandler]-.->[TestResult]
+
 
 // Language handlers
 [LanguageHandler]^[PythonHandler {bg:cadetblue}]
-[LanguageHandler]^[JavaHandler {bg:cadetblue}]
+[LanguageHandler]^[JavaMavenHandler {bg:cadetblue}]
+[LanguageHandler]^[JavaGenericHandler {bg:cadetblue}]
 [LanguageHandler]^[CppHandler {bg:cadetblue}]
 [HandlerFactory|+get_handler(project_path: Path): LanguageHandler]
 [HandlerFactory]-.->[LanguageHandler]
 
 // Benchmark runner
 [BenchmarkRunner|+run_suite(project_zip_path: Path, test_suite: list): list]
+[BenchmarkRunner]-[note: Runs a suite of benchmark tests on a given project.]
 [BenchmarkRunner]-.->[BenchmarkTest]
 [BenchmarkRunner]++->[HandlerFactory]
 [BenchmarkRunner]++-results*>[TestResult]
 
+// Suites
+[≪registry≫;Suites|+get_suite_by_name(pattern_name: str): list]
+[Suites]<>- tests*>[BenchmarkTest]
+[Suites]->[Singleton {bg:yellowgreen}]
+[Suites]->[Strategy {bg:yellowgreen}]
+[Singleton {bg:yellowgreen}]-[note: Builds and returns the list of tests to validate the pattern.]
+[Strategy {bg:yellowgreen}]-[note: Builds and returns the list of tests to validate the pattern.]
+
+// Reports
+[≪interface≫;ReportFormatter|+format(report_data: dict): str]
+[ReportFormatter]^[CsvFormatter {bg:saddlebrown}]
+[ReportFormatter]^[HtmlFormatter {bg:saddlebrown}]
+[ReportFormatter]^[JsonFormatter {bg:saddlebrown}]
+[ReportFormatter]^[MarkdownFormatter {bg:saddlebrown}]
+
+[ReportGenerator|+generate(formatter: ReportFormatter, output_path: Path)]
+[ReportGenerator]-.->[ReportFormatter]
+
+// Main
+[Main {bg:black}]++->[BenchmarkRunner]
+[Main {bg:black}]++->[ReportGenerator]
+[Main {bg:black}]++->[Suites]
+[Main {bg:black}]-[note: Entry point. Receives: (1) project ZIP path, (2) design pattern name.]
