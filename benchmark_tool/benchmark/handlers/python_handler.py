@@ -307,7 +307,7 @@ class PythonHandler(LanguageHandler):
                               template_name: str,
                               context_data: Optional[dict[str, Any]] = None) -> TestResult:
         """Render a Jinja template, copy it to the project, and run it."""
-        name = "Unit Test Suite"
+        name = "Conformance Tests"
         print(f"  ⚙️ Rendering and executing conformance test ('{template_name}')...")
         
         target_filename = f"benchmark_conformance_test.py"

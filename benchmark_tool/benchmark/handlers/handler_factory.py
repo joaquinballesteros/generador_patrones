@@ -1,8 +1,10 @@
 from pathlib import Path
-from .base_handler import LanguageHandler
-from .python_handler import PythonHandler
-# from .java_handler import JavaHandler
-# from .cpp_handler import CppHandler
+from benchmark.handlers import (
+    LanguageHandler, 
+    PythonHandler, 
+    JavaMavenHandler,
+    JavaGenericHandler
+)
 
 
 class HandlerFactory:
@@ -19,9 +21,14 @@ class HandlerFactory:
             print("  ✅ Language detected: Python")
             return PythonHandler()
             
-        # if (project_path / "pom.xml").exists():
-        #     print("Language detected: Java")
-        #     return JavaHandler()
+        if (project_path / "pom.xml").exists():
+            print("  ✅ Language detected: Java (Maven)")
+            return JavaMavenHandler()
+        
+        # 3. Fallback: Java Genérico (si vemos ficheros .java)
+        if any(project_path.rglob("*.java")):
+            print("  ✅ Language detected: Java (Generic - No Build System)")
+            return JavaGenericHandler()
         #
         # if (project_path / "CMakeLists.txt").exists():
         #     print("Language detected: C++")
