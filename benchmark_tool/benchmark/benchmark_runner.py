@@ -16,7 +16,7 @@ class BenchmarkRunner:
 
     def run_suite(self, 
                   project_zip_path: Path, 
-                  test_suite: list[BenchmarkTest]):
+                  test_suite: list[BenchmarkTest]) -> list[TestResult]:
         
         # Decompress the project ZIP
         project_path = Path('tmp', project_zip_path.stem)
@@ -38,17 +38,27 @@ class BenchmarkRunner:
             if not setup_result.success:
                 print("  ❌ Error in setup, aborting tests.")
                 return
+        except Exception as e:
+            self.results.append(TestResult("Generic error", False, str(e)))    
 
-            # Execute each the tests in the suite
-            print(f"🚀 Running test suite...")
+        try:
+            print("⚙️  Analyzing the code structure (AST, Metrics)...")
+            metadata = handler.analyze_code_structure(project_path)
+        except Exception as e:
+            msg = f"  ❌ Fatal error: AST analysis failed: {e}"
+            print(msg)
+            return [TestResult("Code Structure (AST, Metric)", False, msg)]
+
+        # Execute each the tests in the suite
+        print(f"🚀 Running test suite...")
+        try:
             for i, test in enumerate(test_suite, 1):
                 # Here, the Runner (Context) passes the Handler (Strategy) to the Test (another Strategy!).
                 print(f"  🧪 Test {i}: ⚙️  Executing {test.name}...")
-                result = test.execute(project_path, handler)
+                result = test.execute(project_path, handler, metadata)
                 self.results.append(result)
-        
         except Exception as e:
-            self.results.append(TestResult("Generic error", False, str(e)))
+            self.results.append(TestResult(test.name, False, f"Error executing test '{test.name}': {e}"))
 
         print(f'➡️  Test suite completed.')
         print(f"⚙️  Cleaning up temporary files in {project_path}...")

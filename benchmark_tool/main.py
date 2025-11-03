@@ -61,6 +61,8 @@ if __name__ == "__main__":
 
     # Display results summary
     print("\n📈 Final Results:")
+    if final_results is None:
+        final_results = []
     for i, res in enumerate(final_results, 0):
         print(f"🧪 Test {i}: {res}")
         # if not res.success and res.details:

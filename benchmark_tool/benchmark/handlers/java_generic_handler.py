@@ -25,10 +25,10 @@ class JavaGenericHandler(LanguageHandler):
     def run_behavioral_tests(self, project_path: Path) -> TestResult:
         return TestResult("Unit Test Suite", False, "No se encontró 'pom.xml'. No se pueden ejecutar tests sin un sistema de build.")
 
-    def run_conformance_test(self, 
-                             project_path: Path, 
-                             template_name: str,
-                             context_data: Optional[Dict[str, Any]] = None) -> TestResult:
+    def run_conformance_tests(self, 
+                              project_path: Path, 
+                              template_name: str,
+                              context_data: Optional[Dict[str, Any]] = None) -> TestResult:
         """
         Esta prueba es redundante para Java.
         La confianza se obtiene del análisis estático (AST).

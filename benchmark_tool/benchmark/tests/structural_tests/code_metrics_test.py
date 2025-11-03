@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 from benchmark.core import TestResult
 from benchmark.tests import BenchmarkTest
@@ -11,16 +12,18 @@ class CodeMetricsTest(BenchmarkTest):
     def __init__(self):
         super().__init__(name="Metrics: Complexity and Size")
 
-    def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
-        try:
-            metadata = handler.analyze_code_structure(project_path)
-            
+    def execute(self, 
+                project_path: Path, 
+                handler: LanguageHandler,
+                metadata: dict[str, Any] # <-- 1. Recibir metadata
+               ) -> TestResult:
+        """Uses the pre-calculated metadata to report on metrics."""
+        try:            
             metrics = metadata.get("metrics")
             if not metrics:
                 result = TestResult(self.name, False, "Could not obtain metrics from the handler.")
                 return result
 
-            # Result message focused on key metrics!
             msg_parts = [
                 f"LOC (Code): {metrics.get('code_loc', 0)}",
                 f"Classes: {metrics.get('total_classes', 0)}",
@@ -28,7 +31,6 @@ class CodeMetricsTest(BenchmarkTest):
             ]
             msg = " | ".join(msg_parts)
 
-            # The test "passes" and reports ALL values in 'details'
             result = TestResult(self.name, True, msg, details=metrics)
             return result
         

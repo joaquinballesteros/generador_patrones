@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -37,13 +38,14 @@ def _java_file_to_package(project_root: Path, file_path: Path) -> str:
     return str(relative_path.with_suffix("")).replace(os.path.sep, '.')
 
 
-# --- Helper 3: Calcular Complejidad (la versión Java) ---
 def _get_java_method_complexity(method_node: javalang.tree.MethodDeclaration) -> int:
     """Calcula la Complejidad Ciclomática de un método Java."""
     complexity = 1 # Camino base
     
-    # Nodos de decisión en Java
-    decision_nodes = (
+    if method_node.body is None:
+        return 1
+        
+    decision_nodes_filter = (
         javalang.tree.IfStatement,
         javalang.tree.ForStatement,
         javalang.tree.WhileStatement,
@@ -53,17 +55,15 @@ def _get_java_method_complexity(method_node: javalang.tree.MethodDeclaration) ->
         javalang.tree.TernaryExpression
     )
     
-    # 'method_node' puede no tener cuerpo (ej. en una interfaz)
-    if method_node.body is None:
-        return 1
-        
-    # 'walk' itera por todos los nodos hijos
-    for path, node in method_node.body.walk():
-        if isinstance(node, decision_nodes):
-            complexity += 1
-            
-        # '&&' y '||' también añaden complejidad
-        if isinstance(node, javalang.tree.BinaryOperation) and node.operator in ('&&', '||'):
+    # Esta línea es correcta: solo contamos cuántos nodos hay.
+    complexity += len(list(method_node.filter(decision_nodes_filter)))
+    
+    # --- ¡AQUÍ ESTÁ LA CORRECCIÓN! ---
+    # Debemos desempaquetar la tupla (path, node) que devuelve .filter()
+    
+    for path, op_node in method_node.filter(javalang.tree.BinaryOperation):
+        # Ahora 'op_node' es el nodo real (no la tupla)
+        if op_node.operator in ('&&', '||'):
             complexity += 1
             
     return complexity
@@ -86,12 +86,6 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
     total_interfaces = 0
     total_classes = 0
 
-    # Buscamos en 'src/main/java', que es el estándar de Maven
-    src_root = project_path / "src" / "main" / "java"
-    if not src_root.exists():
-        # Si no, buscamos en todo el proyecto
-        src_root = project_path
-
     for java_file in src_root.rglob("*.java"):
         file_count += 1
         try:
@@ -106,10 +100,12 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
             # --- Análisis AST ---
             tree = javalang.parse.parse(content)
             module_path = _java_file_to_package(src_root, java_file)
+            package_name = _get_java_package_name(src_root, java_file)
 
             for path, node in tree.filter(javalang.tree.TypeDeclaration):
-                class_name = node.name
-                
+                class_name_short = node.name
+                fqcn = f"{package_name}.{class_name_short}" if package_name else class_name_short
+
                 if isinstance(node, javalang.tree.InterfaceDeclaration):
                     total_interfaces += 1
                     is_interface = True
@@ -119,11 +115,14 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
                 
                 # 1. Herencia y Tipos
                 bases = []
-                if node.extends:
+                if isinstance(node, javalang.tree.ClassDeclaration) and node.extends:
                     bases.append(node.extends.name)
-                if node.implements:
-                    bases.extend([imp.name for imp in node.implements])
+                elif isinstance(node, javalang.tree.InterfaceDeclaration) and node.extends:
+                    bases.extend([ext.name for ext in node.extends])
                 
+                if isinstance(node, javalang.tree.ClassDeclaration) and node.implements:
+                    bases.extend([imp.name for imp in node.implements])
+
                 # 2. Métodos y Complejidad
                 class_methods = {}
                 for method in node.methods:
@@ -148,7 +147,7 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
                             "inferred_type": None # Java es estático, el tipo anotado es el tipo.
                         }
 
-                class_info[class_name] = {
+                class_info[fqcn] = {
                     "bases": bases,
                     "attributes": attributes,
                     "methods": class_methods,
@@ -179,3 +178,22 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
             "average_methods_per_class": avg_methods_per_class
         }
     }
+
+def _get_java_package_name(src_root: Path, file_path: Path) -> str:
+    """
+    Calcula el nombre del paquete desde la ruta del fichero.
+    src_root: .../src/main/java
+    file_path: .../src/main/java/com/mypackage/MyClass.java
+    Devuelve: "com.mypackage"
+    """
+    try:
+        # Obtenemos la ruta relativa al directorio 'java'
+        relative_path = file_path.relative_to(src_root)
+        
+        # Quitamos el nombre del fichero (MyClass.java)
+        package_path = relative_path.parent
+        
+        # Reemplazamos separadores (/) por puntos (.)
+        return str(package_path).replace(os.path.sep, '.')
+    except Exception:
+        return "" # Paquete por defecto (default package)

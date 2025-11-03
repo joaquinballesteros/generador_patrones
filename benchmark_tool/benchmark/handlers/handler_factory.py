@@ -17,10 +17,12 @@ class HandlerFactory:
             print("  ✅ Language detected: Python")
             return PythonHandler()
             
-        if (project_path / "pom.xml").exists():
+        pom_path = next(project_path.rglob("pom.xml"), None)
+        if pom_path:
+            effective_root = pom_path.parent
             print("  ✅ Language detected: Java (Maven)")
-            return JavaMavenHandler()
-        
+            return JavaMavenHandler(effective_root)
+
         if any(project_path.rglob("*.java")):
             print("  ✅ Language detected: Java (Generic - No Build System)")
             return JavaGenericHandler()

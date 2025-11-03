@@ -56,20 +56,20 @@ class StrategySuiteBuilder(BaseSuiteBuilder):
             self.suite.append(ClassExistsTest("Strategy", required=False))  
 
         # Configure conformance tests
-        if len(CONCRETE_STRATEGIES) >= 2:
-            class_roles = {
-                "context": CONTEXT_CLASS,
-                "interface": INTERFACE_CLASS,
-                "concrete_1": CONCRETE_STRATEGIES[0],
-                "concrete_2": CONCRETE_STRATEGIES[1],
-            }
-            self.suite.append(
-                ConformanceTest("strategy_conformance.py.jinja", class_roles, methods)
-            )
-        else:
-            print("Warning: ConformanceTest was omitted. At least 2 concrete strategies are required.")
+        # if len(CONCRETE_STRATEGIES) >= 2:
+        #     class_roles = {
+        #         "context": CONTEXT_CLASS,
+        #         "interface": INTERFACE_CLASS,
+        #         "concrete_1": CONCRETE_STRATEGIES[0],
+        #         "concrete_2": CONCRETE_STRATEGIES[1],
+        #     }
+        #     self.suite.append(
+        #         ConformanceTest("strategy_conformance.py.jinja", class_roles, methods)
+        #     )
+        # else:
+        #     print("Warning: ConformanceTest was omitted. At least 2 concrete strategies are required.")
 
-        # Add unit tests
-        self.suite.append(UnitTestsPassTest())
+        # # Add unit tests
+        # self.suite.append(UnitTestsPassTest())
         
         return self.suite

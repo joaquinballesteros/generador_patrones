@@ -1,6 +1,8 @@
 from pathlib import Path
+from typing import Any
 
 from benchmark.core import TestResult
+from benchmark.core.mapping_resolver import resolve_fqcn, AmbiguityError
 from benchmark.tests import BenchmarkTest
 from benchmark.handlers import LanguageHandler
 
@@ -19,29 +21,24 @@ class ClassExistsTest(BenchmarkTest):
         self.required = required
         super().__init__(name=f"Check Class '{class_name}'")
 
-    def execute(self, project_path: Path, handler: LanguageHandler) -> TestResult:
+    def execute(self, 
+                project_path: Path, 
+                handler: LanguageHandler,
+                metadata: dict[str, Any]) -> TestResult:
         """Uses the handler to analyze the structure and looks for the class."""
+        class_info = metadata.get("class_info", {})
+        
         try:
-            # 1. Get metadata from the handler.
-            metadata = handler.analyze_code_structure(project_path)
-        except Exception as e:
-            return TestResult(self.name, False, f"Failed AST analysis: {e}")
-
-        # 2. Search the metadata
-        found_classes = metadata.get("class_info", {}).keys()
-        
-        class_is_present = self.class_name in found_classes
-        
-        # 3. Evaluate the result
-        if self.required:
-            if class_is_present:
-                return TestResult(self.name, True, f"Class '{self.class_name}' found.")
+            fqcn = resolve_fqcn(class_info, self.class_name)
+            print(f'Class FQCN: {fqcn}')
+            if self.required:
+                return TestResult(self.name, True, f"Class '{self.class_name}' found (as: {fqcn}).")
             else:
+                return TestResult(self.name, False, f"Forbidden class '{self.class_name}' FOUND (as: {fqcn}).")
+        except KeyError:
+            if self.required:
                 return TestResult(self.name, False, f"Required class '{self.class_name}' NOT found.")
-        else:
-            # 'required' is False, so we're checking that it DOES NOT exist
-            if class_is_present:
-                return TestResult(self.name, False, f"Forbidden class '{self.class_name}' FOUND.")
             else:
                 return TestResult(self.name, True, f"Forbidden class '{self.class_name}' not found (correct).")
-            
+        except AmbiguityError as e:
+            return TestResult(self.name, False, f"Test failed: {e}")
