@@ -35,11 +35,8 @@ class BenchmarkRunner:
             print(f"⚙️  Setting up environment (if needed) for {project_path}...")
             setup_result = handler.setup_environment(project_path)
             self.results.append(setup_result)
-            if not setup_result.success:
-                print("  ❌ Error in setup, aborting tests.")
-                return
         except Exception as e:
-            self.results.append(TestResult("Generic error", False, str(e)))    
+            self.results.append(TestResult("Setting up environment", False, str(e)))    
 
         try:
             print("⚙️  Analyzing the code structure (AST, Metrics)...")

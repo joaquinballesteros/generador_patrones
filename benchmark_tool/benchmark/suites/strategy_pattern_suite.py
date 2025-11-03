@@ -34,8 +34,8 @@ class StrategySuiteBuilder(BaseSuiteBuilder):
 
         # Build the Test List
         self.suite = [
-            CodeMetricsTest(),
             CompilationTest(),
+            CodeMetricsTest(),
             ClassExistsTest(CONTEXT_CLASS),  # The context
             ClassExistsTest(INTERFACE_CLASS),  # The interface/strategy base
             FieldExistsTest(CONTEXT_CLASS, fields["context_field"]),
