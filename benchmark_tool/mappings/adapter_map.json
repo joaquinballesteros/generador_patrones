@@ -1,0 +1,20 @@
+{
+  "pattern": "adapter",
+  "roles": {
+    "classes": {
+      "TargetInterface": "Book",
+      "AdapteeClass": "SQLite",
+      "AdapterClass": "BookSQLiteAdapter"
+    },
+    "methods": {
+      "target_methods": [
+        "getTitle",
+        "getAuthor",
+        "getPublisher"
+      ]
+    },
+    "fields": {
+      "adapter_adaptee_field": "_adapter"
+    }
+  }
+}
