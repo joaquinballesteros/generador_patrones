@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe: strategy_python_v1.zip</title>
+
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                   line-height: 1.6; background-color: #f8f9fa; color: #212529; margin: 0; padding: 20px; }
+            .container { max-width: 1000px; margin: 0 auto; background: #ffffff; 
+                         border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+            header { background: #343a40; color: #ffffff; padding: 20px 30px; border-radius: 8px 8px 0 0; }
+            h1 { margin: 0; }
+            h2 { border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-top: 30px; }
+            .content { padding: 30px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+            th { background-color: #f1f3f5; }
+            .summary-table td { font-size: 1.1em; }
+            .status-pass { color: #28a745; font-weight: bold; }
+            .status-fail { color: #dc3545; font-weight: bold; }
+            tr.fail-row { background-color: #fdf2f2; }
+            pre { background: #e9ecef; padding: 10px; border-radius: 4px; 
+                  white-space: pre-wrap; word-wrap: break-word; }
+        </style>
+        </head>
+<body>
+<div class="container">
+<header><h1>Informe de Benchmark</h1></header>
+<div class="content">
+<h2>Proyecto: strategy_python_v1.zip</h2>
+<h3>📊 Resumen</h3>
+<table class="summary-table">
+<tr><td>Resultado General</td><td class="status-fail">❌ FALLO</td></tr>
+<tr><td>Tasa de Éxito</td><td>88.89%</td></tr>
+<tr><td>Pruebas Pasadas</td><td>16 / 18</td></tr>
+</table>
+<h3>📋 Detalles de Pruebas</h3>
+<table>
+<tr><th>Prueba</th><th>Resultado</th><th>Mensaje</th><th>Detalles</th></tr>
+<tr class="">
+<td>Setup</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Python environment ready.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Metrics: Complexity and Size</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>LOC (Code): 158 | Classes: 7 | Average Complexity/Method: 1.29</td>
+<td><pre>{
+  "file_count": 9,
+  "total_loc": 165,
+  "comment_loc": 7,
+  "code_loc": 158,
+  "total_classes": 7,
+  "interface_count": 2,
+  "concrete_class_count": 5,
+  "total_methods": 24,
+  "total_complexity": 31,
+  "average_complexity": 1.2916666666666667,
+  "average_methods_per_class": 4.8
+}</pre></td>
+</tr>
+<tr class="">
+<td>Compilation test</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Syntax OK.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Class 'ExpressionTree'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Class 'ExpressionTree' found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Class 'EvaluationStrategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Class 'EvaluationStrategy' found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Field: 'ExpressionTree._strategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Composition field found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Field Type: 'ExpressionTree._strategy' is 'EvaluationStrategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Type compatible with 'EvaluationStrategy'.</td>
+<td><pre>"Annotated: 'None', Inferred: 'EvaluationStrategy'"</pre></td>
+</tr>
+<tr class="">
+<td>Check Method: 'ExpressionTree.setStrategy()'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Method found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Method: 'ExpressionTree.evaluate()'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Method found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Method: 'EvaluationStrategy.evaluate()'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Method found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Interface Contract (EvaluationStrategy.evaluate)</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Contract verified. 2/2 classes OK: InOrderEvaluation, PostOrderEvaluation</td>
+<td><pre>{
+  "passes": [
+    "InOrderEvaluation",
+    "PostOrderEvaluation"
+  ]
+}</pre></td>
+</tr>
+<tr class="">
+<td>Check Class 'InOrderEvaluation'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Class 'InOrderEvaluation' found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Inheritance: 'InOrderEvaluation' -> 'EvaluationStrategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Inheritance confirmed.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Class 'PostOrderEvaluation'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Class 'PostOrderEvaluation' found.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Inheritance: 'PostOrderEvaluation' -> 'EvaluationStrategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Inheritance confirmed.</td>
+<td></td>
+</tr>
+<tr class="">
+<td>Check Class 'Strategy'</td>
+<td class="status-pass">✅ ÉXITO</td>
+<td>Forbidden class 'Strategy' not found (correct).</td>
+<td></td>
+</tr>
+<tr class="fail-row">
+<td>Conformance Tests (Dynamic)</td>
+<td class="status-fail">❌ FALLO</td>
+<td>Conformity test failed.</td>
+<td><pre>{
+  "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.6.0 -- /home/josemi/Workspaces/joaquin_llms-ws/generador_patrones/env/bin/python\ncachedir: .pytest_cache\nrootdir: /home/josemi/Workspaces/joaquin_llms-ws/generador_patrones/benchmark_tool\ncollecting ... collected 1 item\n\ntmp/strategy_python_v1/benchmark_conformance_test.py::test_strategy_conformance_switching FAILED [100%]\n\n=================================== FAILURES ===================================\n_____________________ test_strategy_conformance_switching ______________________\n\n    def test_strategy_conformance_switching():\n        # 1. Creamos las estrategias\n        strategy_1 = InOrderEvaluation()\n        strategy_2 = PostOrderEvaluation()\n    \n        # 2. Asignamos mocks para espiar (usando el nombre dinámico del método)\n        strategy_1.evaluate = MagicMock()\n        strategy_2.evaluate = MagicMock()\n    \n        # 3. Creamos el contexto\n        with patch.object(ExpressionTree, '__init__', MagicMock(return_value=None)):\n            instance = ExpressionTree()\n    \n        # Debemos establecer la estrategia usando el setter.\n        try:\n            instance.setStrategy(strategy_1)\n        except Exception as e:\n            pytest.fail(f\"Fallo al llamar al método setter setStrategy: {e}\")\n    \n        # --- ¡GENERACIÓN DINÁMICA DE ARGUMENTOS! ---\n    \n        # 3. Ejecutamos (pasando los mocks como argumentos)\n        try:\n            # Esto llamará a: instance.checkout(mock_amount, mock_currency, ...)\n>           instance.evaluate(*[])\n\ntmp/strategy_python_v1/benchmark_conformance_test.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Strategy.expression_tree.ExpressionTree object at 0x751bf6227aa0>\n\n    def evaluate(self) -> float:\n        \"\"\"Evaluate the tree using the configured strategy.\"\"\"\n        if self._strategy is None:\n            raise RuntimeError(\"No evaluation strategy set\")\n>       if self.root is None:\n           ^^^^^^^^^\nE       AttributeError: 'ExpressionTree' object has no attribute 'root'\n\ntmp/strategy_python_v1/Strategy/expression_tree.py:21: AttributeError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_strategy_conformance_switching():\n        # 1. Creamos las estrategias\n        strategy_1 = InOrderEvaluation()\n        strategy_2 = PostOrderEvaluation()\n    \n        # 2. Asignamos mocks para espiar (usando el nombre dinámico del método)\n        strategy_1.evaluate = MagicMock()\n        strategy_2.evaluate = MagicMock()\n    \n        # 3. Creamos el contexto\n        with patch.object(ExpressionTree, '__init__', MagicMock(return_value=None)):\n            instance = ExpressionTree()\n    \n        # Debemos establecer la estrategia usando el setter.\n        try:\n            instance.setStrategy(strategy_1)\n        except Exception as e:\n            pytest.fail(f\"Fallo al llamar al método setter setStrategy: {e}\")\n    \n        # --- ¡GENERACIÓN DINÁMICA DE ARGUMENTOS! ---\n    \n        # 3. Ejecutamos (pasando los mocks como argumentos)\n        try:\n            # Esto llamará a: instance.checkout(mock_amount, mock_currency, ...)\n            instance.evaluate(*[])\n        except Exception as e:\n>           pytest.fail(f\"Fallo al llamar a evaluate con args simulados: {e}\")\nE           Failed: Fallo al llamar a evaluate con args simulados: 'ExpressionTree' object has no attribute 'root'\n\ntmp/strategy_python_v1/benchmark_conformance_test.py:43: Failed\n=========================== short test summary info ============================\nFAILED tmp/strategy_python_v1/benchmark_conformance_test.py::test_strategy_conformance_switching\n============================== 1 failed in 0.11s ===============================\n",
+  "stderr": ""
+}</pre></td>
+</tr>
+<tr class="fail-row">
+<td>Behavioral Tests (Unit Tests)</td>
+<td class="status-fail">❌ FALLO</td>
+<td>Some unit tests failed.</td>
+<td><pre>{
+  "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.6.0\nrootdir: /home/josemi/Workspaces/joaquin_llms-ws/generador_patrones/benchmark_tool\ncollected 1 item\n\ntmp/strategy_python_v1/benchmark_conformance_test.py F                   [100%]\n\n=================================== FAILURES ===================================\n_____________________ test_strategy_conformance_switching ______________________\n\n    def test_strategy_conformance_switching():\n        # 1. Creamos las estrategias\n        strategy_1 = InOrderEvaluation()\n        strategy_2 = PostOrderEvaluation()\n    \n        # 2. Asignamos mocks para espiar (usando el nombre dinámico del método)\n        strategy_1.evaluate = MagicMock()\n        strategy_2.evaluate = MagicMock()\n    \n        # 3. Creamos el contexto\n        with patch.object(ExpressionTree, '__init__', MagicMock(return_value=None)):\n            instance = ExpressionTree()\n    \n        # Debemos establecer la estrategia usando el setter.\n        try:\n            instance.setStrategy(strategy_1)\n        except Exception as e:\n            pytest.fail(f\"Fallo al llamar al método setter setStrategy: {e}\")\n    \n        # --- ¡GENERACIÓN DINÁMICA DE ARGUMENTOS! ---\n    \n        # 3. Ejecutamos (pasando los mocks como argumentos)\n        try:\n            # Esto llamará a: instance.checkout(mock_amount, mock_currency, ...)\n>           instance.evaluate(*[])\n\ntmp/strategy_python_v1/benchmark_conformance_test.py:41: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Strategy.expression_tree.ExpressionTree object at 0x72307e024aa0>\n\n    def evaluate(self) -> float:\n        \"\"\"Evaluate the tree using the configured strategy.\"\"\"\n        if self._strategy is None:\n            raise RuntimeError(\"No evaluation strategy set\")\n>       if self.root is None:\n           ^^^^^^^^^\nE       AttributeError: 'ExpressionTree' object has no attribute 'root'\n\ntmp/strategy_python_v1/Strategy/expression_tree.py:21: AttributeError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_strategy_conformance_switching():\n        # 1. Creamos las estrategias\n        strategy_1 = InOrderEvaluation()\n        strategy_2 = PostOrderEvaluation()\n    \n        # 2. Asignamos mocks para espiar (usando el nombre dinámico del método)\n        strategy_1.evaluate = MagicMock()\n        strategy_2.evaluate = MagicMock()\n    \n        # 3. Creamos el contexto\n        with patch.object(ExpressionTree, '__init__', MagicMock(return_value=None)):\n            instance = ExpressionTree()\n    \n        # Debemos establecer la estrategia usando el setter.\n        try:\n            instance.setStrategy(strategy_1)\n        except Exception as e:\n            pytest.fail(f\"Fallo al llamar al método setter setStrategy: {e}\")\n    \n        # --- ¡GENERACIÓN DINÁMICA DE ARGUMENTOS! ---\n    \n        # 3. Ejecutamos (pasando los mocks como argumentos)\n        try:\n            # Esto llamará a: instance.checkout(mock_amount, mock_currency, ...)\n            instance.evaluate(*[])\n        except Exception as e:\n>           pytest.fail(f\"Fallo al llamar a evaluate con args simulados: {e}\")\nE           Failed: Fallo al llamar a evaluate con args simulados: 'ExpressionTree' object has no attribute 'root'\n\ntmp/strategy_python_v1/benchmark_conformance_test.py:43: Failed\n=========================== short test summary info ============================\nFAILED tmp/strategy_python_v1/benchmark_conformance_test.py::test_strategy_conformance_switching\n============================== 1 failed in 0.05s ===============================\n",
+  "stderr": ""
+}</pre></td>
+</tr>
+</table>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "project_name": "OpenAI_gpt-5-mini_Strategy_Python.zip",
+  "summary": {
+    "total_tests": 16,
+    "tests_passed": 16,
+    "tests_failed": 0,
+    "success_rate": 100.0
+  },
+  "results": [
+    {
+      "test_name": "Setup",
+      "success": true,
+      "message": "Python environment ready.",
+      "details": {}
+    },
+    {
+      "test_name": "Compilation test",
+      "success": true,
+      "message": "Syntax OK.",
+      "details": {}
+    },
+    {
+      "test_name": "Metrics: Complexity and Size",
+      "success": true,
+      "message": "LOC (Code): 153 | Classes: 7 | Average Complexity/Method: 1.50",
+      "details": {
+        "file_count": 8,
+        "total_loc": 157,
+        "comment_loc": 4,
+        "code_loc": 153,
+        "total_classes": 7,
+        "interface_count": 1,
+        "concrete_class_count": 6,
+        "total_methods": 28,
+        "total_complexity": 42,
+        "average_complexity": 1.5,
+        "average_methods_per_class": 4.666666666666667
+      }
+    },
+    {
+      "test_name": "Check Class 'ExpressionTree'",
+      "success": true,
+      "message": "Class 'ExpressionTree' found (as: ExpressionTree).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'EvaluationStrategy'",
+      "success": true,
+      "message": "Class 'EvaluationStrategy' found (as: EvaluationStrategy).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Field: 'ExpressionTree._strategy'",
+      "success": true,
+      "message": "Campo '_strategy' encontrado en ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Field Type: 'ExpressionTree._strategy' is 'EvaluationStrategy'",
+      "success": true,
+      "message": "Tipo compatible con 'EvaluationStrategy'.",
+      "details": "Annotated: 'None', Inferred: 'EvaluationStrategy'"
+    },
+    {
+      "test_name": "Check Method: 'ExpressionTree.setStrategy()'",
+      "success": true,
+      "message": "M\u00e9todo 'setStrategy()' encontrado en ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Method: 'ExpressionTree.evaluate()'",
+      "success": true,
+      "message": "M\u00e9todo 'evaluate()' encontrado en ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Method: 'EvaluationStrategy.evaluate()'",
+      "success": true,
+      "message": "M\u00e9todo 'evaluate()' encontrado en EvaluationStrategy.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Interface Contract (EvaluationStrategy.evaluate)",
+      "success": true,
+      "message": "Contrato verificado. 2/2 clases OK: InOrderEvaluation, PostOrderEvaluation",
+      "details": {
+        "passes": [
+          "InOrderEvaluation",
+          "PostOrderEvaluation"
+        ]
+      }
+    },
+    {
+      "test_name": "Check Class 'InOrderEvaluation'",
+      "success": true,
+      "message": "Class 'InOrderEvaluation' found (as: InOrderEvaluation).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Inheritance: 'InOrderEvaluation' -> 'EvaluationStrategy'",
+      "success": true,
+      "message": "Herencia confirmada: InOrderEvaluation -> EvaluationStrategy",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'PostOrderEvaluation'",
+      "success": true,
+      "message": "Class 'PostOrderEvaluation' found (as: PostOrderEvaluation).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Inheritance: 'PostOrderEvaluation' -> 'EvaluationStrategy'",
+      "success": true,
+      "message": "Herencia confirmada: PostOrderEvaluation -> EvaluationStrategy",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'Strategy'",
+      "success": true,
+      "message": "Forbidden class 'Strategy' not found (correct).",
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "project_name": "strategy_python_v2.zip",
+  "summary": {
+    "total_tests": 1,
+    "tests_passed": 0,
+    "tests_failed": 1,
+    "success_rate": 0.0
+  },
+  "results": [
+    {
+      "test_name": "Generic error",
+      "success": false,
+      "message": "  \u274c Could not determine language for tmp/strategy_python_v2",
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+project_name,test_name,success,message,details
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Setup,True,Python environment ready.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Metrics: Complexity and Size,True,LOC (Code): 261 | Classes: 5 | Average Complexity/Method: 1.75,"{""file_count"": 7, ""total_loc"": 270, ""comment_loc"": 9, ""code_loc"": 261, ""total_classes"": 5, ""interface_count"": 1, ""concrete_class_count"": 4, ""total_methods"": 20, ""total_complexity"": 35, ""average_complexity"": 1.75, ""average_methods_per_class"": 5.0}"
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Compilation test,True,Syntax OK.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Class 'ExpressionTree',True,Class 'ExpressionTree' found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Class 'EvaluationStrategy',True,Class 'EvaluationStrategy' found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Field: 'ExpressionTree._strategy',True,Composition field found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Field Type: 'ExpressionTree._strategy' is 'EvaluationStrategy',False,Cannot determine type (neither annotated nor inferred).,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Method: 'ExpressionTree.setStrategy()',False,Method 'setStrategy()' NOT found in 'ExpressionTree'.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Method: 'ExpressionTree.evaluate()',True,Method found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Method: 'EvaluationStrategy.evaluate()',True,Method found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Interface Contract (EvaluationStrategy.evaluate),True,"Contract verified. 2/2 classes OK: InOrderEvaluation, PostOrderEvaluation","{""passes"": [""InOrderEvaluation"", ""PostOrderEvaluation""]}"
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Class 'InOrderEvaluation',True,Class 'InOrderEvaluation' found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Inheritance: 'InOrderEvaluation' -> 'EvaluationStrategy',True,Inheritance confirmed.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Class 'PostOrderEvaluation',True,Class 'PostOrderEvaluation' found.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Inheritance: 'PostOrderEvaluation' -> 'EvaluationStrategy',True,Inheritance confirmed.,{}
+Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,Check Class 'Strategy',True,Forbidden class 'Strategy' not found (correct).,{}

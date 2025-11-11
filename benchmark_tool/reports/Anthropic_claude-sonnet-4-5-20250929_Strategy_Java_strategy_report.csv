@@ -1,0 +1,17 @@
+project_name,test_name,success,message,details
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Setup,True,Dependencias de Maven resueltas.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Metrics: Complexity and Size,True,LOC (Code): 65 | Classes: 5 | Average Complexity/Method: 1.00,"{""file_count"": 5, ""total_loc"": 67, ""comment_loc"": 2, ""code_loc"": 65, ""total_classes"": 5, ""interface_count"": 1, ""concrete_class_count"": 4, ""total_methods"": 8, ""total_complexity"": 8, ""average_complexity"": 1.0, ""average_methods_per_class"": 2.0}"
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Compilation test,True,Compilación de Maven exitosa.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Class 'ExpressionTree',True,Class 'ExpressionTree' found (as: com.strategy.pattern.ExpressionTree).,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Class 'EvaluationStrategy',True,Class 'EvaluationStrategy' found (as: com.strategy.pattern.EvaluationStrategy).,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Field: 'ExpressionTree._strategy',True,Campo '_strategy' encontrado en com.strategy.pattern.ExpressionTree.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Field Type: 'ExpressionTree._strategy' is 'EvaluationStrategy',True,Tipo compatible con 'EvaluationStrategy'.,"""Annotated: 'EvaluationStrategy', Inferred: 'None'"""
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Method: 'ExpressionTree.setStrategy()',True,Método 'setStrategy()' encontrado en com.strategy.pattern.ExpressionTree.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Method: 'ExpressionTree.evaluate()',True,Método 'evaluate()' encontrado en com.strategy.pattern.ExpressionTree.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Method: 'EvaluationStrategy.evaluate()',True,Método 'evaluate()' encontrado en com.strategy.pattern.EvaluationStrategy.,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Interface Contract (EvaluationStrategy.evaluate),True,"Contrato verificado. 2/2 clases OK: com.strategy.pattern.InOrderEvaluation, com.strategy.pattern.PostOrderEvaluation","{""passes"": [""com.strategy.pattern.InOrderEvaluation"", ""com.strategy.pattern.PostOrderEvaluation""]}"
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Class 'InOrderEvaluation',True,Class 'InOrderEvaluation' found (as: com.strategy.pattern.InOrderEvaluation).,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Inheritance: 'InOrderEvaluation' -> 'EvaluationStrategy',True,Herencia confirmada: com.strategy.pattern.InOrderEvaluation -> EvaluationStrategy,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Class 'PostOrderEvaluation',True,Class 'PostOrderEvaluation' found (as: com.strategy.pattern.PostOrderEvaluation).,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Inheritance: 'PostOrderEvaluation' -> 'EvaluationStrategy',True,Herencia confirmada: com.strategy.pattern.PostOrderEvaluation -> EvaluationStrategy,{}
+Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,Check Class 'Strategy',True,Forbidden class 'Strategy' not found (correct).,{}

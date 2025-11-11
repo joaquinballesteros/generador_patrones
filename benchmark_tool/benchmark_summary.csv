@@ -1,0 +1,14 @@
+provider,llm,pattern,language,project_name,setup_passed,compilation_passed,structural_tests_passed,structural_tests_total,structural_pass_rate_percent,loc_code,comment_loc,total_classes,average_complexity
+Anthropic,claude-sonnet-4-5-20250929,Strategy,Java,Anthropic_claude-sonnet-4-5-20250929_Strategy_Java.zip,True,True,13,13,100.00,65,2,5,1.00
+Anthropic,claude-haiku-4-5-20251001,Strategy,Java,Anthropic_claude-haiku-4-5-20251001_Strategy_Java.zip,True,True,13,13,100.00,167,2,5,2.08
+OpenAI,gpt-5-nano,Strategy,Java,OpenAI_gpt-5-nano_Strategy_Java.zip,False,False,13,13,100.00,93,1,5,1.00
+OpenAI,gpt-5-mini,Strategy,Java,OpenAI_gpt-5-mini_Strategy_Java.zip,False,False,13,13,100.00,251,8,6,1.65
+DeepSeek,deepseek-reasoner,Strategy,Java,DeepSeek_deepseek-reasoner_Strategy_Java.zip,True,True,13,13,100.00,141,4,6,1.22
+Gemini,gemini-2.5-flash,Strategy,Java,Gemini_gemini-2.5-flash_Strategy_Java.zip,True,True,13,13,100.00,118,6,5,1.00
+Gemini,gemini-2.5-flash-lite,Strategy,Java,Gemini_gemini-2.5-flash-lite_Strategy_Java.zip,False,False,13,13,100.00,53,7,5,1.00
+Anthropic,claude-sonnet-4-5-20250929,Strategy,Python,Anthropic_claude-sonnet-4-5-20250929_Strategy_Python.zip,True,True,12,13,92.31,242,22,5,2.00
+OpenAI,gpt-5-nano,Strategy,Python,OpenAI_gpt-5-nano_Strategy_Python.zip,True,True,13,13,100.00,73,1,5,1.88
+Anthropic,claude-haiku-4-5-20251001,Strategy,Python,Anthropic_claude-haiku-4-5-20251001_Strategy_Python.zip,True,True,11,13,84.62,261,9,5,1.75
+Gemini,gemini-2.5-flash,Strategy,Python,Gemini_gemini-2.5-flash_Strategy_Python.zip,True,True,12,13,92.31,183,23,5,2.12
+OpenAI,gpt-5-mini,Strategy,Python,OpenAI_gpt-5-mini_Strategy_Python.zip,True,True,13,13,100.00,153,4,7,1.50
+DeepSeek,deepseek-reasoner,Strategy,Python,DeepSeek_deepseek-reasoner_Strategy_Python.zip,True,True,10,13,76.92,209,25,5,2.38

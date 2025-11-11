@@ -1,0 +1,124 @@
+{
+  "project_name": "DeepSeek_deepseek-reasoner_Strategy_Java.zip",
+  "summary": {
+    "total_tests": 16,
+    "tests_passed": 16,
+    "tests_failed": 0,
+    "success_rate": 100.0
+  },
+  "results": [
+    {
+      "test_name": "Setup",
+      "success": true,
+      "message": "Dependencias de Maven resueltas.",
+      "details": {}
+    },
+    {
+      "test_name": "Compilation test",
+      "success": true,
+      "message": "Compilaci\u00f3n de Maven exitosa.",
+      "details": {}
+    },
+    {
+      "test_name": "Metrics: Complexity and Size",
+      "success": true,
+      "message": "LOC (Code): 141 | Classes: 6 | Average Complexity/Method: 1.22",
+      "details": {
+        "file_count": 6,
+        "total_loc": 145,
+        "comment_loc": 4,
+        "code_loc": 141,
+        "total_classes": 6,
+        "interface_count": 1,
+        "concrete_class_count": 5,
+        "total_methods": 9,
+        "total_complexity": 11,
+        "average_complexity": 1.2222222222222223,
+        "average_methods_per_class": 1.8
+      }
+    },
+    {
+      "test_name": "Check Class 'ExpressionTree'",
+      "success": true,
+      "message": "Class 'ExpressionTree' found (as: strategy.ExpressionTree).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'EvaluationStrategy'",
+      "success": true,
+      "message": "Class 'EvaluationStrategy' found (as: strategy.EvaluationStrategy).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Field: 'ExpressionTree._strategy'",
+      "success": true,
+      "message": "Campo '_strategy' encontrado en strategy.ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Field Type: 'ExpressionTree._strategy' is 'EvaluationStrategy'",
+      "success": true,
+      "message": "Tipo compatible con 'EvaluationStrategy'.",
+      "details": "Annotated: 'EvaluationStrategy', Inferred: 'None'"
+    },
+    {
+      "test_name": "Check Method: 'ExpressionTree.setStrategy()'",
+      "success": true,
+      "message": "M\u00e9todo 'setStrategy()' encontrado en strategy.ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Method: 'ExpressionTree.evaluate()'",
+      "success": true,
+      "message": "M\u00e9todo 'evaluate()' encontrado en strategy.ExpressionTree.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Method: 'EvaluationStrategy.evaluate()'",
+      "success": true,
+      "message": "M\u00e9todo 'evaluate()' encontrado en strategy.EvaluationStrategy.",
+      "details": {}
+    },
+    {
+      "test_name": "Check Interface Contract (EvaluationStrategy.evaluate)",
+      "success": true,
+      "message": "Contrato verificado. 2/2 clases OK: strategy.InOrderEvaluation, strategy.PostOrderEvaluation",
+      "details": {
+        "passes": [
+          "strategy.InOrderEvaluation",
+          "strategy.PostOrderEvaluation"
+        ]
+      }
+    },
+    {
+      "test_name": "Check Class 'InOrderEvaluation'",
+      "success": true,
+      "message": "Class 'InOrderEvaluation' found (as: strategy.InOrderEvaluation).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Inheritance: 'InOrderEvaluation' -> 'EvaluationStrategy'",
+      "success": true,
+      "message": "Herencia confirmada: strategy.InOrderEvaluation -> EvaluationStrategy",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'PostOrderEvaluation'",
+      "success": true,
+      "message": "Class 'PostOrderEvaluation' found (as: strategy.PostOrderEvaluation).",
+      "details": {}
+    },
+    {
+      "test_name": "Check Inheritance: 'PostOrderEvaluation' -> 'EvaluationStrategy'",
+      "success": true,
+      "message": "Herencia confirmada: strategy.PostOrderEvaluation -> EvaluationStrategy",
+      "details": {}
+    },
+    {
+      "test_name": "Check Class 'Strategy'",
+      "success": true,
+      "message": "Forbidden class 'Strategy' not found (correct).",
+      "details": {}
+    }
+  ]
+}
