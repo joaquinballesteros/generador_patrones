@@ -8,6 +8,15 @@ from benchmark.tests.structural_tests import (
     InterfaceContractTest,
     CodeMetricsTest
 )
+from benchmark.tests.quality_tests import (
+    MaxComplexityTest, 
+    MaxParametersTest,
+    CommentRatioTest,
+    AverageComplexityTest,
+    AverageFunctionLengthTest,
+    AverageMethodsPerClassTest,
+    ComplexMethodsCountTest,
+)
 from benchmark.tests import BenchmarkTest
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest
 from benchmark.suites import BaseSuiteBuilder
@@ -36,6 +45,13 @@ class StrategySuiteBuilder(BaseSuiteBuilder):
         self.suite = [
             CompilationTest(),
             CodeMetricsTest(),
+            AverageComplexityTest(max_threshold=10),
+            AverageFunctionLengthTest(threshold=20),
+            AverageMethodsPerClassTest(max_threshold=10), # Comúnmente < 10
+            ComplexMethodsCountTest(max_allowed_count=0), # Clean Code recomienda 0
+            MaxComplexityTest(threshold=10), # Un poco más permisivo
+            MaxParametersTest(threshold=3), # Métodos con más de 3 parámetros son sospechosos
+            CommentRatioTest(min_ratio_percent=5), # Al menos un 5%
             ClassExistsTest(CONTEXT_CLASS),  # The context
             ClassExistsTest(INTERFACE_CLASS),  # The interface/strategy base
             FieldExistsTest(CONTEXT_CLASS, fields["context_field"]),

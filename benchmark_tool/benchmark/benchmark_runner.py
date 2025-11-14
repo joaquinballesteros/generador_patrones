@@ -54,6 +54,7 @@ class BenchmarkRunner:
                 # Here, the Runner (Context) passes the Handler (Strategy) to the Test (another Strategy!).
                 print(f"  🧪 Test {i}: ⚙️  Executing {test.name}...")
                 result = test.execute(project_path, handler, metadata)
+                result.module_path = test.__class__.__module__
                 self.results.append(result)
         except Exception as e:
             self.results.append(TestResult(test.name, False, f"Error executing test '{test.name}': {e}"))

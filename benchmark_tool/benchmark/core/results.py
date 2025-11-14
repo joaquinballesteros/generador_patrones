@@ -13,6 +13,7 @@ class TestResult:
         self.success = success
         self.message = message
         self.details = details or {}
+        self.module_path: str = ""
 
     def __repr__(self) -> str:
         status = "✅ SUCCESS" if self.success else "❌ FAILURE"
