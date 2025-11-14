@@ -3,6 +3,7 @@ import zipfile
 import shutil
 
 from benchmark.core import TestResult
+from benchmark.core.metrics_analyzer import generate_lizard_html_report
 from benchmark.tests import BenchmarkTest
 from .handlers.handler_factory import HandlerFactory
 
@@ -58,6 +59,7 @@ class BenchmarkRunner:
             self.results.append(TestResult(test.name, False, f"Error executing test '{test.name}': {e}"))
 
         print(f'➡️  Test suite completed.')
+        generate_lizard_html_report(project_path, project_zip_path.stem)
         print(f"⚙️  Cleaning up temporary files in {project_path}...")
         remove_directory_recursively(project_path)
         return self.results
