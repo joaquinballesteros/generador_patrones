@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional
 
 from benchmark.core import TestResult
+from benchmark.core.metrics_analyzer import analyze_metrics_with_lizard
 from benchmark.handlers import LanguageHandler
 
 from .java_utils import (
@@ -103,4 +104,5 @@ class JavaMavenHandler(LanguageHandler):
         src_root = self.effective_root / "src" / "main" / "java"
         if not src_root.exists():
             src_root = self.effective_root
-        return _analyze_code_structure(self.effective_root, src_root)
+        metrics_from_lizard = analyze_metrics_with_lizard(self.effective_root, ["java"])
+        return _analyze_code_structure(self.effective_root, src_root, metrics_from_lizard)

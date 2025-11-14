@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional
 
 from benchmark.handlers import LanguageHandler
 from benchmark.core import TestResult
+from benchmark.core.metrics_analyzer import analyze_metrics_with_lizard
 
 from .java_utils import (
     _analyze_code_structure
@@ -47,4 +48,5 @@ class JavaGenericHandler(LanguageHandler):
         (Es el MISMO código que tenías en JavaHandler,
          simplemente buscando en todo el proyecto en lugar de solo en 'src/main/java')
         """
-        return _analyze_code_structure(project_path, project_path)
+        metrics_from_lizard = analyze_metrics_with_lizard(project_path, ["java"])
+        return _analyze_code_structure(project_path, project_path, metrics_from_lizard)

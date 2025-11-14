@@ -8,6 +8,7 @@ from typing import Any, Optional
 import jinja2
 
 from benchmark.core import TestResult
+from benchmark.core.metrics_analyzer import analyze_metrics_with_lizard
 from benchmark.handlers import LanguageHandler
 
 
@@ -366,23 +367,21 @@ class PythonHandler(LanguageHandler):
         # print(f"    ⚙️ Analyzing code structure in ('{project_path}')...")
 
         visitor = ClassFinder()
-
-        total_loc = 0
-        total_comment_lines = 0
-        file_count = 0
+        print(f"Analizando métricas (Lizard) de {project_path}...")
+        # 'metrics' es el diccionario base de Lizard (con total_classes=0)
+        metrics = analyze_metrics_with_lizard(project_path, ["python"])
+        #metrics = {}
+        total_classes = 0
+        total_methods = 0
+        total_interfaces = 0
+        total_lines_manual = 0
+        total_blank_lines_manual = 0
 
         for py_file in project_path.rglob("*.py"):
             if "venv" in py_file.parts or ".venv" in py_file.parts: continue
             if "env" in py_file.parts or ".env" in py_file.parts: continue
 
-            file_count += 1
             try:
-                # Metric calculation
-                content = py_file.read_text(encoding="utf-8")
-                lines = content.splitlines()
-                total_loc += len(lines)
-                total_comment_lines += sum(1 for line in lines if line.strip().startswith('#'))
-
                 # AST visitation
                 module_path_str = _file_path_to_module_path(project_path, py_file)
                 visitor.set_current_module(module_path_str)
@@ -390,49 +389,39 @@ class PythonHandler(LanguageHandler):
                 content = py_file.read_text(encoding="utf-8")
                 tree = ast.parse(content, filename=str(py_file))
                 visitor.visit(tree)
+                
+                # --- Lógica de conteo de líneas (para tu fórmula) ---
+                lines = content.splitlines()
+                total_lines_manual += len(lines)
+                for line in lines:
+                    if not line.strip(): # Si la línea está vacía o solo tiene espacios
+                        total_blank_lines_manual += 1
+                # --- Fin del conteo ---
             except Exception as e:
                 print(f"Advertencia: No se pudo parsear {py_file}. {e}")
-        
+
         total_classes = len(visitor.class_info)
-        total_methods = 0
-        total_interfaces = 0
-        total_complexity = 0
-        
         for data in visitor.class_info.values():
             total_methods += len(data.get("methods", {}))
             if data.get("is_interface_heuristic", False):
                 total_interfaces += 1
-        
             methods_data = data.get("methods", {})
-            total_methods += len(methods_data)
-            
-            # Sumar la complejidad de cada método
-            for method_data in methods_data.values():
-                branch_points = method_data.get("complexity", 0)
-                total_complexity += (1 + branch_points)
-                
+            total_methods += len(methods_data)  # (Lo calculamos, pero Lizard ya lo hace mejor)
+
         # 2. Número de clases "concretas" (no interfaces)
         concrete_classes = total_classes - total_interfaces
+        metrics["total_classes"] = total_classes
+        metrics["interface_count"] = total_interfaces
+        metrics["concrete_class_count"] = concrete_classes
 
-        avg_complexity = (total_complexity / total_methods) if total_methods > 0 else 0
-        avg_methods_per_class = (total_methods / concrete_classes) if concrete_classes > 0 else 0
-
+        lizard_nloc = metrics["code_loc"]
+        comment_lines = total_lines_manual - total_blank_lines_manual - lizard_nloc
+        metrics["comment_loc"] = max(0, int(comment_lines)) # Aseguramos que no sea negativo
+        metrics["total_loc"] = total_lines_manual # 'total_loc' es el total de líneas físicas
         # Devolvemos el diccionario de métricas completo
         return {
             "class_info": visitor.class_info,
-            "metrics": {
-                "file_count": file_count,
-                "total_loc": total_loc,
-                "comment_loc": total_comment_lines,
-                "code_loc": total_loc - total_comment_lines,
-                "total_classes": total_classes,
-                "interface_count": total_interfaces,
-                "concrete_class_count": concrete_classes,
-                "total_methods": total_methods, # Sigue siendo útil para los promedios
-                "total_complexity": total_complexity,
-                "average_complexity": avg_complexity,
-                "average_methods_per_class": avg_methods_per_class
-            }
+            "metrics": metrics
         }
 
 

@@ -69,35 +69,37 @@ def _get_java_method_complexity(method_node: javalang.tree.MethodDeclaration) ->
     return complexity
 
 
-def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any]:
+def _analyze_code_structure(project_path: Path, 
+                              src_root: Path, 
+                              metrics_base: dict[str, Any]) -> dict[str, Any]:
     """
-    Analiza todos los .java usando 'javalang' para extraer la 
-    estructura (AST) y métricas.
+    Analiza todos los .java usando 'javalang' (para AST) y
+    combina los resultados con las métricas de Lizard.
     """
-    print(f"Analizando estructura AST (Java) y Métricas de {project_path}...")
+    print(f"Analizando estructura AST (Java) de {project_path}...")
     
     class_info = {}
-    total_loc = 0
-    total_comment_lines = 0
-    file_count = 0
     
-    total_methods = 0
-    total_complexity = 0
+    # --- Contadores de AST (que Lizard no puede hacer) ---
     total_interfaces = 0
-    total_classes = 0
+    total_classes = 0 # Clases concretas
+
+    # --- Contadores de Líneas (para la fórmula) ---
+    total_lines_manual = 0
+    total_blank_lines_manual = 0
 
     for java_file in src_root.rglob("*.java"):
-        file_count += 1
         try:
             content = java_file.read_text(encoding="utf-8")
             
-            # --- Métricas LOC (heurística simple) ---
+            # --- Lógica de conteo de líneas (para tu fórmula) ---
             lines = content.splitlines()
-            total_loc += len(lines)
-            total_comment_lines += sum(1 for line in lines if line.strip().startswith('//'))
-            # FIXME: Esto ignora comentarios /* ... */
+            total_lines_manual += len(lines)
+            for line in lines:
+                if not line.strip(): # Línea vacía
+                    total_blank_lines_manual += 1
             
-            # --- Análisis AST ---
+            # --- Análisis AST (Tu lógica, ¡casi intacta!) ---
             tree = javalang.parse.parse(content)
             module_path = _java_file_to_package(src_root, java_file)
             package_name = _get_java_package_name(src_root, java_file)
@@ -113,38 +115,33 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
                     total_classes += 1
                     is_interface = False
                 
-                # 1. Herencia y Tipos
                 bases = []
                 if isinstance(node, javalang.tree.ClassDeclaration) and node.extends:
                     bases.append(node.extends.name)
                 elif isinstance(node, javalang.tree.InterfaceDeclaration) and node.extends:
                     bases.extend([ext.name for ext in node.extends])
-                
                 if isinstance(node, javalang.tree.ClassDeclaration) and node.implements:
                     bases.extend([imp.name for imp in node.implements])
 
-                # 2. Métodos y Complejidad
+                # 2. Métodos (sin complejidad)
                 class_methods = {}
                 for method in node.methods:
-                    total_methods += 1
                     method_name = method.name
                     args = [p.name for p in method.parameters]
-                    complexity = _get_java_method_complexity(method)
-                    total_complexity += complexity
-                    
+                    # ¡Ya no calculamos la complejidad aquí!
                     class_methods[method_name] = {
                         "args": args,
-                        "complexity": complexity
+                        "complexity": 0 # Lizard calcula el total
                     }
 
-                # 3. Atributos (Campos)
+                # 3. Atributos (Tu lógica, intacta)
                 attributes = {}
                 for field in node.fields:
                     field_type = field.type.name if field.type else None
                     for declarator in field.declarators:
                         attributes[declarator.name] = {
                             "annotated_type": field_type,
-                            "inferred_type": None # Java es estático, el tipo anotado es el tipo.
+                            "inferred_type": None
                         }
 
                 class_info[fqcn] = {
@@ -156,28 +153,37 @@ def _analyze_code_structure(project_path: Path, src_root: Path) -> dict[str, Any
                 }
 
         except Exception as e:
-            print(f"Advertencia: No se pudo parsear {java_file}. {e}")
+            # (El helper de debug "ruidoso")
+            print(f"\n--- ¡ERROR DE PARSEO DETALLADO! ---")
+            print(f"Advertencia: No se pudo parsear {java_file}.")
+            print(f"Error: {e}")
+            print(f"-----------------------------------\n")
+
     
     # --- Agregación final de Métricas ---
-    avg_complexity = (total_complexity / total_methods) if total_methods > 0 else 0
-    avg_methods_per_class = (total_methods / total_classes) if total_classes > 0 else 0
+    
+    # 1. Empezar con el diccionario de Lizard
+    metrics = metrics_base
+    
+    # 2. Añadir los conteos del AST
+    metrics["total_classes"] = total_classes + total_interfaces
+    metrics["interface_count"] = total_interfaces
+    metrics["concrete_class_count"] = total_classes
+    
+    # 3. Aplicar tu fórmula de líneas
+    lizard_nloc = metrics["code_loc"] # nloc de Lizard
+    comment_lines = total_lines_manual - total_blank_lines_manual - lizard_nloc
+    
+    metrics["comment_loc"] = max(0, int(comment_lines))
+    metrics["total_loc"] = total_lines_manual # Líneas físicas totales
+    
+    # (Lizard ya nos dio file_count, total_methods, total_complexity, y average_complexity)
     
     return {
         "class_info": class_info,
-        "metrics": {
-            "file_count": file_count,
-            "total_loc": total_loc,
-            "comment_loc": total_comment_lines,
-            "code_loc": total_loc - total_comment_lines,
-            "total_classes": total_classes + total_interfaces,
-            "interface_count": total_interfaces,
-            "concrete_class_count": total_classes,
-            "total_methods": total_methods,
-            "total_complexity": total_complexity,
-            "average_complexity": avg_complexity,
-            "average_methods_per_class": avg_methods_per_class
-        }
+        "metrics": metrics
     }
+
 
 def _get_java_package_name(src_root: Path, file_path: Path) -> str:
     """
