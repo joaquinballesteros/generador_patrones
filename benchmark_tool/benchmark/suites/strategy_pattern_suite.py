@@ -1,12 +1,11 @@
+from benchmark.tests.infrastructure_tests import CompilationTest
 from benchmark.tests.structural_tests import (
-    CompilationTest, 
     ClassExistsTest, 
     ClassInheritsTest,
     FieldExistsTest, 
     MethodExistsTest, 
     FieldTypeTest,
-    InterfaceContractTest,
-    CodeMetricsTest
+    InterfaceContractTest
 )
 from benchmark.tests.quality_tests import (
     MaxComplexityTest, 
@@ -16,6 +15,7 @@ from benchmark.tests.quality_tests import (
     AverageFunctionLengthTest,
     AverageMethodsPerClassTest,
     ComplexMethodsCountTest,
+    CodeMetricsTest
 )
 from benchmark.tests import BenchmarkTest
 from benchmark.tests.behavioral_tests import UnitTestsPassTest, ConformanceTest

@@ -1,11 +1,20 @@
 // Core
-[TestResult|+test_name: str;+success: bool;+message: str;+details: dict]
+[TestResult|+test_name: str;+success: bool;+message: str;+details: dict;+module_path:str]
 [TestResult]-[note: A simple Data Transfer Object (DTO) for passing results.]
+[metrics_analyzer]-[note: Analyze metrics using Lizard.]
+[mapping_resolver]-[note: Find the FQCM for a class.]
 
 // Tests
 [≪abstract≫;BenchmarkTest|+name: str|+execute(project_path:Path, handler:LanguageHandler):TestResult]
 [BenchmarkTest]-.->[TestResult]
 [BenchmarkTest]-.->[LanguageHandler]
+
+// Base tests
+[BenchmarkTest]^[SetupTest {bg:lightslategray}]
+[BenchmarkTest]^[CompilationTest {bg:lightslategray}]
+
+[SetupTest {bg:lightslategray}]-[note: Infrastructure tests.]
+[CompilationTest {bg:lightslategray}]-[note: Infrastructure tests.]
 
 // Structural tests
 [BenchmarkTest]^[CompilationTest {bg:goldenrod}]
@@ -16,7 +25,7 @@
 [BenchmarkTest]^[FieldExistsTest {bg:goldenrod}]
 [BenchmarkTest]^[FieldTypeTest {bg:goldenrod}]
 
-[CompilationTest {bg:goldenrod}]-[note: Structural tests.]
+
 [ClassExistTest {bg:goldenrod}]-[note: Structural tests.]
 [ClassInheritsTest {bg:goldenrod}]-[note: Structural tests.]
 [MethodExistsTest {bg:goldenrod}]-[note: Structural tests.]
@@ -30,10 +39,28 @@
 [UnitTestsPassTest {bg:darkslateblue}]-[note: Behavioral tests.]
 [ConformanceTest {bg:darkslateblue}]-[note: Behavioral tests.]
 
+// Quality tests
+[BenchmarkTest]^[CodeMetricsTest {bg:hotpink}]
+[BenchmarkTest]^[AverageComplexityTest {bg:hotpink}]
+[BenchmarkTest]^[AverageFunctionLengthTest {bg:hotpink}]
+[BenchmarkTest]^[AverageMethodsPerClassTest {bg:hotpink}]
+[BenchmarkTest]^[CommentRatioTest {bg:hotpink}]
+[BenchmarkTest]^[ComplexMethodsCountTest {bg:hotpink}]
+[BenchmarkTest]^[MaxComplexityTest {bg:hotpink}]
+[BenchmarkTest]^[MaxParametersTest {bg:hotpink}]
+
+[CodeMetricsTest {bg:hotpink}]-[note: Quality tests.]
+[AverageComplexityTest {bg:hotpink}]-[note: Quality tests.]
+[AverageFunctionLengthTest {bg:hotpink}]-[note: Quality tests.]
+[AverageMethodsPerClassTest {bg:hotpink}]-[note: Quality tests.]
+[CommentRatioTest {bg:hotpink}]-[note: Quality tests.]
+[ComplexMethodsCountTest {bg:hotpink}]-[note: Quality tests.]
+[MaxComplexityTest {bg:hotpink}]-[note: Quality tests.]
+[MaxParametersTest {bg:hotpink}]-[note: Quality tests.]
+
+
 // Handlers
-[≪interface≫;LanguageHandler|+setup_environment(project_path: Path): TestResult;+run_compilation(project_path: Path): TestResult;+run_behavioral_tests(project_path: Path): TestResult;
-+run_conformance_tests(project_path: Path, template_name: str): TestResult;
-+analyze_code_structure(project_path: Path): TestResult]
+[≪interface≫;LanguageHandler|+setup_environment(project_path: Path): TestResult;+run_compilation(project_path: Path): TestResult;+run_behavioral_tests(project_path: Path): TestResult;+run_conformance_tests(project_path: Path, template_name: str): TestResult;+analyze_code_structure(project_path: Path): TestResult]
 [LanguageHandler]-[note: Define the 'Strategy' for handling a specific programming language.]
 [LanguageHandler]-.->[TestResult]
 
@@ -45,6 +72,10 @@
 [LanguageHandler]^[CppHandler {bg:cadetblue}]
 [HandlerFactory|+get_handler(project_path: Path): LanguageHandler]
 [HandlerFactory]-.->[LanguageHandler]
+[PythonHandler {bg:cadetblue}]-.->[metrics_analyzer]
+[JavaMavenHandler {bg:cadetblue}]-.->[metrics_analyzer]
+[JavaGenericHandler {bg:cadetblue}]-.->[metrics_analyzer]
+[CppHandler {bg:cadetblue}]-.->[metrics_analyzer]
 
 // Benchmark runner
 [BenchmarkRunner|+run_suite(project_zip_path: Path, test_suite: list): list]
@@ -52,6 +83,7 @@
 [BenchmarkRunner]-.->[BenchmarkTest]
 [BenchmarkRunner]++->[HandlerFactory]
 [BenchmarkRunner]++-results*>[TestResult]
+[BenchmarkRunner]-.->[metrics_analyzer]
 
 // Suites
 [≪abstract≫BaseSuiteBuilder|+mapping_data: dict|+build_suite(): list]

@@ -5,6 +5,7 @@ from .comment_ratio_test import CommentRatioTest
 from .complex_methods_count_test import ComplexMethodsCountTest
 from .max_complexity_test import MaxComplexityTest
 from .max_parameters_test import MaxParametersTest
+from .code_metrics_test import CodeMetricsTest
 
 
 __all__ = ['AverageComplexityTest',
@@ -13,4 +14,5 @@ __all__ = ['AverageComplexityTest',
            'CommentRatioTest',
            'ComplexMethodsCountTest',
            'MaxComplexityTest',
-           'MaxParametersTest']
+           'MaxParametersTest',
+           'CodeMetricsTest']
