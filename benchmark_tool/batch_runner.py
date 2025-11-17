@@ -14,11 +14,46 @@ except ImportError:
     sys.exit(1)
 
 
+from benchmark.reports import (
+    ReportGenerator, 
+    MarkdownFormatter, 
+    JsonFormatter,
+    HtmlFormatter,
+    CsvFormatter
+)
+
+
 def _calculate_pass_rate(passed: int, total: int) -> float:
     """Helper para calcular el porcentaje de éxito de forma segura."""
     if total == 0:
         return 0.0
     return (passed / total) * 100
+
+
+def generate_reports(project_file: Path, 
+                     pattern_name: str, 
+                     final_results: List[TestResult]) -> None:
+    report_dir = Path("reports")
+    report_dir.mkdir(exist_ok=True)
+    report_name_base = f"{project_file.stem}_{pattern_name}"
+
+    generator = ReportGenerator(project_name=project_file.name, results=final_results)
+
+    # Generate Markdown
+    md_path = report_dir / f"{report_name_base}_report.md"
+    generator.generate(MarkdownFormatter(), md_path)
+
+    # Generate JSON
+    json_path = report_dir / f"{report_name_base}_report.json"
+    generator.generate(JsonFormatter(), json_path)
+
+    # Generate HTML
+    html_path = report_dir / f"{report_name_base}_report.html"
+    generator.generate(HtmlFormatter(), html_path)
+
+    # Generate CSV
+    csv_path = report_dir / f"{report_name_base}_report.csv"
+    generator.generate(CsvFormatter(), csv_path)
 
 
 def process_results(results: List[TestResult]) -> Dict[str, Any]:
@@ -150,6 +185,7 @@ def _process_project_row(project_zip: Path,
         "max_parameters": metrics.get('max_parameters', 0),
     }
     print(f"Resultados para '{project_zip.name}' guardados.")
+    generate_reports(project_zip, pattern_name, results)
     return row_data
 
 
