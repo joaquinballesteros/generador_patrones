@@ -1,0 +1,1 @@
+"""Strategy pattern package for expression tree evaluation.\nThis module contains lightweight abstractions and concrete strategies\nfor evaluating expression trees using different traversal orders."""\n\n__all__ = [\n    \"EvaluationStrategy\",\n    \"InOrderEvaluation\",\n    \"PostOrderEvaluation\",\n    \"ExpressionNode\",\n    \"ExpressionTree\",\n]

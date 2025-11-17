@@ -1,0 +1,13 @@
+{
+  "proveedor": "OpenAI",
+  "modelo": "gpt-5-nano",
+  "lenguaje": "Python",
+  "patron": "Strategy",
+  "tecnica": "combo3_role_constraint",
+  "parametros_tecnica": {
+    "few_shot": false,
+    "chain_of_thought": false,
+    "role_base_prompting": true,
+    "constraint_base_prompting": true
+  }
+}

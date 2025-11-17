@@ -1,0 +1,21 @@
+{
+  "pattern": "strategy",
+  "roles": {
+    "classes": {
+      "context": "PriceCalculator",
+      "interface": "DiscountStrategy",
+      "concrete_strategies": [
+        "SeasonalDiscountStrategy",
+        "RegularPriceStrategy"
+      ]
+    },
+    "methods": {
+      "context_setter": "set_strategy",
+      "context_exec": "calculate_final_price",
+      "interface_exec": "calculate_discount"
+    },
+    "fields": {
+      "context_field": "_strategy"
+    }
+  }
+}

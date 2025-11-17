@@ -178,15 +178,13 @@ def main():
 
     print(f"Iniciando evaluación en lote. Resultados en: {args.output}")
 
-    # --- ¡Runner CREADO UNA SOLA VEZ! ---
-    runner = BenchmarkRunner()
-
     try:
         with open(args.output, 'w', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=csv_header)
             writer.writeheader()
 
             for project_zip in args.projects_dir.rglob("*.zip"):
+                runner = BenchmarkRunner()
                 row_data = _process_project_row(
                     project_zip, 
                     args.mappings_dir, 

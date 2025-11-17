@@ -1,0 +1,40 @@
+
+        You are a senior Python developer specializing object oriented programming. You have deep expertise in design patterns. You always coding using the best practices, a proper encapsulation, and a clean architecture. The implementation that you generate are production-ready and follow SOLID principles.
+
+        Generate a Strategy design pattern implementation in Python for this scenario:
+
+        The application focuses on the Expression Tree and Evaluation Strategies. In this context, an interface called "Evaluation Strategy" is used, defining the specific strategies "InOrderEvaluation" and "PostOrderEvaluation." The interface includes the "evaluate" method, which is used by the strategies, while the context, represented by the Expression Tree, employs the "setStrategy" method to set the evaluation strategy to be used.
+        Requirements/Constraints:
+        **Code Quality Requirements:**
+- Maximum cyclomatic complexity of 10 per method
+- No magic numbers (use named constants)
+- Include null/None checks where appropriate
+- Follow SOLID principles
+- Use meaningful variable and method names
+- Avoid code duplication
+
+**Documentation Requirements:**
+- Document all public methods and classes
+- Include brief description of the pattern implementation
+- Add inline comments for complex logic
+        IMPORTANT: Structure your response in JSON like this:
+        {
+        "files": [
+            {
+            "path": "Strategy/file1.ext",
+            "content": "code here"
+            },
+            {
+            "path": "Strategy/file2.ext",
+            "content": "code here"
+            },
+            {
+            "path": "Strategy/file3.ext",
+            "content": "code here"
+            }
+            
+        ]
+        }
+
+        PROVIDE ONLY JSON, no explanations or extra text. Each interface or class should be in its own file.
+       
